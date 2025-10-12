@@ -8,10 +8,12 @@ import "../globals.css";
 import KeyValue from "@/components/KeyValue";
 import Loader from "@/components/Loader";
 import { motion } from "framer-motion";
-
+import { createNewUser } from "@/utils/createNewUser";
+import { toast, ToastContainer } from "react-toastify";
+import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
+import SearchBar from "@/components/SearchBar";
 
 const page = () => {
-
   const { user, isLoaded } = useUser();
   const [userCredentials, setUserCredentials] = useState({});
   const [keyValue, setKeyValue] = useState([]);
@@ -19,18 +21,12 @@ const page = () => {
   const [activePdf, setActivePdf] = useState(false);
   const [activeImage, setActiveImage] = useState(false);
 
-  // fetching credentials
   useEffect(() => {
-    const fetchCredentials = async () => {
-      try {
-        // saved credentials in database
-        const res = await axios.post("/api/authenticate", {
-          clerkId: user.id,
-          username: user.fullName,
-          email: user.emailAddresses[0].emailAddress,
-        });
-        // console.log("res= ",res);
-        // storing user credentials
+    const createAndFetchUser = async () => {
+      const res = await createNewUser(user);
+      // console.log("res = ",res);
+
+      if (res.success) {
         let User = {
           _id: res.data.user._id,
           clerkId: res.data.user.clerkId,
@@ -39,38 +35,45 @@ const page = () => {
           createdAt: res.data.user.createdAt,
         };
         setUserCredentials(User);
-      } catch (error) {
-        console.log("Error in fetching credentials: ", error);
+      } else {
+        console.log("Error in creating or fetching user: ", res.error);
+        toast.error(res.error);
       }
     };
-    user && fetchCredentials();
+    user && createAndFetchUser();
   }, [user]);
 
-  // fetch userData
   useEffect(() => {
     const fetchUserData = async () => {
-      try {
-        const res = await axios.post("/api/fetchUserData", {
-          userId: userCredentials._id,
-        });
-        console.log("res== ", res);
-        setKeyValue(res.data.data);
-      } catch (error) {
-        console.log("Error in fetching user data in API: ", error);
+      const res = await fetchUserDataWithUserId(userCredentials._id);
+      console.log("res== ", res);
+
+      if (res.success) {
+        if (res?.data?.data){
+          //  console.log("res.data.data = ", res.data.data);
+           setKeyValue(res.data.data);
+        }      
+         
+      } else {
+        console.log("Error in fetching user data in API: ", res.error);
+        toast.error(res.error);
       }
     };
+
     userCredentials._id && fetchUserData();
   }, [userCredentials]);
 
   return (
     <div className="flex flex-col items-center  min-h-screen bg-gray-50  text-black">
+      <ToastContainer />
       {/* Navbar */}
       <Navbar
         setActiveKeyValue={setActiveKeyValue}
         setActiveImage={setActiveImage}
         setActivePdf={setActivePdf}
       />
-      {userCredentials._id ? (
+     
+      { userCredentials._id  ? (
         <>
           {activeKeyValue ? (
             <KeyValue
@@ -79,53 +82,53 @@ const page = () => {
               userCredentials={userCredentials}
             />
           ) : activeImage ? (
-           <div>
-               <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-50 text-center px-4"
-            >
-              <div className="bg-white p-8 rounded-xl shadow-xl max-w-md">
-                <div className="text-5xl mb-4">🖼️</div>{" "}
-                {/* Change to 📄 for PDF */}
-                <h2 className="text-3xl font-bold text-indigo-600">
-                  Coming Soon!
-                </h2>
-                <p className="text-gray-600 mt-2">
-                  The <strong>Image Upload</strong> feature is on its way.
-                </p>
-                <p className="text-gray-500 text-sm mt-1">
-                  Stay tuned! We’re working hard to bring this feature to life.
-                  🚧
-                </p>
-              </div>
-            </motion.div>
-           </div>
+            <div>
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+                className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-50 text-center px-4"
+              >
+                <div className="bg-white p-8 rounded-xl shadow-xl max-w-md">
+                  <div className="text-5xl mb-4">🖼️</div>{" "}
+                  {/* Change to 📄 for PDF */}
+                  <h2 className="text-3xl font-bold text-indigo-600">
+                    Coming Soon!
+                  </h2>
+                  <p className="text-gray-600 mt-2">
+                    The <strong>Image Upload</strong> feature is on its way.
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Stay tuned! We’re working hard to bring this feature to
+                    life. 🚧
+                  </p>
+                </div>
+              </motion.div>
+            </div>
           ) : activePdf ? (
             <div>
-               <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-50 text-center px-4"
-            >
-              <div className="bg-white p-8 rounded-xl shadow-xl max-w-md">
-                <div className="text-5xl mb-4">📄</div>{" "}
-                {/* Change to 📄 for PDF */}
-                <h2 className="text-3xl font-bold text-indigo-600">
-                  Coming Soon!
-                </h2>
-                <p className="text-gray-600 mt-2">
-                  The <strong>PDF Upload</strong> feature is on its way.
-                </p>
-                <p className="text-gray-500 text-sm mt-1">
-                  Stay tuned! We’re working hard to bring this feature to life.
-                  🚧
-                </p>
-              </div>
-            </motion.div>
-           </div>
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+                className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-50 text-center px-4"
+              >
+                <div className="bg-white p-8 rounded-xl shadow-xl max-w-md">
+                  <div className="text-5xl mb-4">📄</div>{" "}
+                  {/* Change to 📄 for PDF */}
+                  <h2 className="text-3xl font-bold text-indigo-600">
+                    Coming Soon!
+                  </h2>
+                  <p className="text-gray-600 mt-2">
+                    The <strong>PDF Upload</strong> feature is on its way.
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Stay tuned! We’re working hard to bring this feature to
+                    life. 🚧
+                  </p>
+                </div>
+              </motion.div>
+            </div>
           ) : (
             <div className="flex items-center justify-center min-h-screen bg-gray-50">
               <motion.div

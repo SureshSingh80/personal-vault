@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
+import { editKeyValue } from "@/utils/editKeyValue";
+import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
 
 const EditPopUp = ({
   editPopUp,
@@ -23,41 +25,30 @@ const EditPopUp = ({
 
     setLoading(true);
     setError(false);
-    try {
-      const res = await axios.post("/api/editKeyValue", {
-        newKey: keyValueToEdit.key,
-        newValue: keyValueToEdit.value,
-        userCredentials,
-        _id: keyValueToEdit._id,
-      });
-      console.log(res);
+    
+    const res = await editKeyValue(keyValueToEdit, userCredentials);
+    console.log("res== ", res);
+    if (res.success) {
       setEditPopUp(false);
       setLoading(false);
-
-      //  window.location.reload();
-    } catch (error) {
-      setError(error.message);
+    } else {
       setLoading(false);
-      console.log("edit error message== ", error);
+      setError(res.error);
     }
   };
 
   // fetch data after each updation
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const res = await axios.post("/api/fetchUserData", {
-          userId: userCredentials._id,
-        });
-        console.log("res== ", res);
-        setKeyValue(res.data.data);
-      } catch (error) {
-        setError(error);
-        console.log("Error in fetching user data in API: ", error);
-      }
-    };
-    userCredentials._id && fetchUserData();
-  }, [loading]);
+     useEffect(() => {
+       const fetchUserData = async () => {
+         const res = await fetchUserDataWithUserId(userCredentials._id);
+         console.log("res== ", res);
+         if(res.success)
+           setKeyValue(res.data.data); 
+         else
+            toast.error(res.error);
+       };
+       userCredentials._id && fetchUserData();
+     }, [loading]);
 
   return (
     <div

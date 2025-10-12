@@ -3,6 +3,9 @@ import React, { useEffect, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 import Loader from "@/components/Loader";
+import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
+import { toast } from "react-toastify";
+import { deleteKeyValue } from "@/utils/deleteKeyValue";
 
 const DeletePopUp = ({
   deletePopUp,
@@ -18,35 +21,29 @@ const DeletePopUp = ({
 
   const handleDelete = async () => {
     setLoading(true);
-    try {
-      const res = await axios.delete("/api/deleteKeyValue", {
-        data: { userCredentials, _id: keyValueToDelete._id },
-      });
-      console.log("res= ", res);
+    const res = await deleteKeyValue(userCredentials,keyValueToDelete);
+    console.log("res== ",res);
+    if(res.success){
       setDeletePopUp(false);
       setLoading(false);
-      // window.location.reload();
-    } catch (error) {
-      console.log(error);
-      setError(error.message);
-    }
+    }else{
+        setLoading(false);
+        setError(res.error);
+     }
   };
 
-  // fetch data after each deletion
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const res = await axios.post("/api/fetchUserData", {
-          userId: userCredentials._id,
-        });
+   // fetch data after each deletion
+    useEffect(() => {
+      const fetchUserData = async () => {
+        const res = await fetchUserDataWithUserId(userCredentials._id);
         console.log("res== ", res);
-        setKeyValue(res.data.data);
-      } catch (error) {
-        console.log("Error in fetching user data in API: ", error);
-      }
-    };
-    userCredentials._id && fetchUserData();
-  }, [loading]);
+        if(res.success)
+          setKeyValue(res.data.data); 
+        else
+           toast.error(res.error);
+      };
+      userCredentials._id && fetchUserData();
+    }, [loading]);
 
   return (
     <>

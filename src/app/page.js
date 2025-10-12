@@ -2,13 +2,14 @@
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { useUser,useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Loader from "@/components/Loader";
 
 export default function Home() {
   const { isSignedIn, user, isLoaded } = useUser();
   const {signOut} = useClerk();
   const router = useRouter();
+  const [loading,setLoading] = useState();
 
   
 
@@ -50,8 +51,15 @@ export default function Home() {
           </div>
         ) : (
           <div className="w-full">
-            <button onClick={()=>router.push("/dashboard")} className="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 ease-in-out w-full cursor-pointer">Go To Dashboard</button>
-             <button onClick={()=>signOut()} className="bg-gray-700 hover:bg-gray-800 text-white font-medium py-2 px-4 rounded mt-2 w-full cursor-pointer">Sign Out</button>
+             <button onClick={()=>{
+              setLoading("dashboard-loader");
+              router.push("/dashboard");
+
+             }} className="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 ease-in-out w-full cursor-pointer">{loading === "dashboard-loader" ? "Loading..." : "Dashboard"}</button>
+             <button onClick={()=>{
+              setLoading("logout-loader");
+              signOut();
+             }} className="bg-gray-700 hover:bg-gray-800 text-white font-medium py-2 px-4 rounded mt-2 w-full cursor-pointer">{loading === "logout-loader" ? "Logging out..." : "Logout"}</button>
           </div>
         )}
 

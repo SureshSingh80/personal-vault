@@ -17,6 +17,7 @@ export async function POST(request) {
     });
 
     if (existingUser) {
+      // console.log("User already exists");
       return NextResponse.json(
         {
           message: "user already exist",
@@ -34,7 +35,7 @@ export async function POST(request) {
 
     return NextResponse.json(
       {
-        message: "User creted succesfully",
+        message: "User created succesfully",
         user: newUser,
       },
       { status: 200 }
@@ -42,7 +43,7 @@ export async function POST(request) {
 
     
   } catch (error) {
-    console.log("user authentication error", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    console.log("Error in creating user: ", error);
+    return NextResponse.json({ message: "Error in creating or fetching user" }, { status: 500 });
   }
 }

@@ -13,6 +13,8 @@ import EditPopUp from "@/components/EditPopUp";
 import { Plus } from "lucide-react";
 import AddKeyValuePopUp from "@/components/AddKeyValuePopUp";
 import NoDataFound from '@/components/NoDataFound'
+import { copyToClipBoard } from "@/utils/copyToClipBoard";
+import SearchBar from "./SearchBar";
 
 const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
   const [showValue, setShowValue] = useState({});
@@ -26,42 +28,23 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
 
   // copy function
   const handleCopy = (value, id) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(value)
-      .then(() => {
-        setCopied((prev) => ({
-          ...prev,
-          [id]: true,
-        }));
-      })
-      .catch((err) => {
-        console.error('Clipboard copy failed:', err);
-        alert("Copy failed. Try manually.");
-      });
-  } else {
-    alert("Clipboard not supported in this environment.");
-  }
-
-    // Reset copied state after 2 seconds
-    setTimeout(() => {
-      setCopied((prev) => ({
-        ...prev,
-        [id]: false,
-      }));
-    }, 2000);
+    copyToClipBoard(value, id,setCopied);
   };
+  
   return (
     <>
+      <SearchBar setKeyValue={setKeyValue}/>
       {keyValue?.length > 0 ? (
         <div
           className={`w-full ${
             editPopUp || deletePopUp || addKeyValuePopUp ? "blur-sm" : ""
           }`}
         >
+          
           {keyValue.map((item) => (
             <div
               key={item._id}
-              className="bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-18 last:mb-20"
+              className="bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20"
             >
               <div className="key-container">
                 <p className="text-lg font-bold text-slate-900 ">{item.key}</p>

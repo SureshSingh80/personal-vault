@@ -10,10 +10,14 @@ export async function DELETE(request){
         
             // Validate fields
             if (!userCredentials?._id || !_id) {
-              return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+              return NextResponse.json({ message: "Missing required fields" }, { status: 404 });
             }
 
         const keyValue = await KeyValue.findOneAndDelete({userId:userCredentials._id,_id:_id});
+
+        if(!keyValue)
+            return NextResponse.json({message:"No Key found to delete"},{status:404});
+        
          return NextResponse.json({data:keyValue},{status:200});
 
      } catch (error) {

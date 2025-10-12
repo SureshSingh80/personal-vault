@@ -4,7 +4,7 @@ import '../app/globals.css'
 
 const Navbar = ({ setActiveKeyValue, setActiveImage, setActivePdf }) => {
   return (
-    <div className="flex justify-between items-center bg-slate-800 text-white p-4 shadow-sm  gap-4  h-16 w-full fixed  z-50  ">
+    <div className="flex justify-between items-center bg-slate-800 text-white p-4 shadow-sm  gap-4   h-16 w-full fixed  z-50  ">
       <div className="flex justify-center items-center ml-4">
         {/* key value */}
         <div className=" mr-2 text-sm button-container">
