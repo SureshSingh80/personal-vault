@@ -1,8 +1,8 @@
 import axios from "axios";
 
-export async function fetchUserDataWithUserId(userId){
+export async function fetchKeyValueWithUserId(userId){
     try {
-        const res = await axios.post("/api/fetchUserData", {userId});
+        const res = await axios.post("/api/fetchKeyValue", {userId});
         return {success:true,data:res.data};
 
     } catch (error) {

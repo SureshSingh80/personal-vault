@@ -1,11 +1,15 @@
 import { dbConnect } from "@/lib/dbConnect";
 import KeyValue from "@/models/KeyValue";
+import axios from "axios";
+import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 export async function DELETE(request){
+
+    const session = await mongoose.startSession();
      try {
         await dbConnect();
-        const {userCredentials,_id} = await request.json();
+        const {userCredentials,_id,sheetDeleteState} = await request.json();
         // console.log("userCredentials= ",userCredentials," _id= ",_id);
         
             // Validate fields
@@ -13,15 +17,31 @@ export async function DELETE(request){
               return NextResponse.json({ message: "Missing required fields" }, { status: 404 });
             }
 
-        const keyValue = await KeyValue.findOneAndDelete({userId:userCredentials._id,_id:_id});
+         session.startTransaction();
+        const keyValue = await KeyValue.findOneAndDelete({userId:userCredentials._id,_id:_id},{session});
 
         if(!keyValue)
             return NextResponse.json({message:"No Key found to delete"},{status:404});
-        
+
+         // N8N action
+            if(sheetDeleteState !== false && sheetDeleteState !== true) 
+                return NextResponse.json({message:"sheetDeleteState should be true or false"},{status:400});
+
+            if(sheetDeleteState === true){
+                const n8n_res = await axios.post('http://localhost:5678/webhook/secret-docs-sync',
+                    {action:"delete",key:keyValue.key},
+                );
+                console.log("n8n_res= ",n8n_res.data);
+            }
+         await session.commitTransaction();
          return NextResponse.json({data:keyValue},{status:200});
 
      } catch (error) {
+         // ❌ Rollback on error
+        await session.abortTransaction();
         console.log("Error in deleting key value in API: ",error);
         return NextResponse.json({message:"Error in deleting key value in API"},{status:500});
+     }finally{
+        await session.endSession();
      }
 }

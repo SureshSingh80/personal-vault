@@ -2,15 +2,23 @@ import { dbConnect } from "@/lib/dbConnect";
 import KeyValue from "@/models/KeyValue";
 import { NextResponse } from "next/server";
 import CryptoJS from "crypto-js";
+import axios from "axios";
+import mongoose from "mongoose";
+
 
 export async function POST(request){
+
+    const  session = await mongoose.startSession();
     try {
         await dbConnect();
-        const {key,value,userCredentials} = await request.json();
-        // console.log("key= ",key," value= ",value," userCredentials= ",userCredentials);
+        const {key,value,userCredentials,sheetSaveState} = await request.json();
+        console.log("key= ",key," value= ",value," userCredentials= ",userCredentials," sheetSaveState= ",sheetSaveState);
 
         if(!key || !value || !userCredentials?._id) 
             return NextResponse.json({message:"Missing required fields"},{status:400});
+
+
+         session.startTransaction();
 
         // encrypt value before saving in database using crypto-js
         const encryptedValue = CryptoJS.AES.encrypt(value, process.env.ENCRYPTION_KEY).toString();
@@ -20,14 +28,34 @@ export async function POST(request){
         // console.log("encryptedValue= ",encryptedValue);
               
 
-        const keyValue = await KeyValue.create({userId:userCredentials._id,key,value:encryptedValue});
+        const keyValue = await KeyValue.create([{ userId: userCredentials._id, key, value: encryptedValue }],{ session });
+
 
         if(!keyValue)
             return NextResponse.json({message:"Error in adding key value"},{status:500});
 
+        // console.log("keyValue= ",keyValue);
+
+        // N8N action
+        if(sheetSaveState !== false && sheetSaveState !== true) 
+            return NextResponse.json({message:"SheetSaveState should be true or false"},{status:400});
+
+        if(sheetSaveState === true){
+            const n8n_res = await axios.post('http://localhost:5678/webhook/secret-docs-sync',
+                {action:"add",key:key,value:value,createdAt:new Date.now().toString()},
+            );
+            console.log("n8n_res= ",n8n_res.data);
+        }
+
+        await session.commitTransaction();
+        
         return NextResponse.json({data:keyValue},{status:200});
     } catch (error) {
+        // ❌ Rollback on error
+        await session.abortTransaction();
         console.log("Error in adding key value in API: ",error);
         return NextResponse.json({message:"Error in adding key value in API"},{status:500});
+    }finally{
+        session.endSession();
     }
 }

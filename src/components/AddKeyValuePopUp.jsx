@@ -3,7 +3,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 import { addKeyValue } from "@/utils/addKeyValue";
 import { toast } from "react-toastify";
-import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
+import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 
 const AddKeyValuePopUp = ({
   addKeyValuePopUp,
@@ -15,6 +15,7 @@ const AddKeyValuePopUp = ({
 }) => {
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
+  const [sheetSaveState, setSheetSaveState] = useState(false);
 
   const [loading, setLoading] = useState(false);
 
@@ -25,7 +26,7 @@ const AddKeyValuePopUp = ({
     }
     setLoading(true);
     setError(false);
-    const res = await addKeyValue(key, value, userCredentials);
+    const res = await addKeyValue(key, value, sheetSaveState, userCredentials);
     console.log("res== ", res);
     if (res.success) {
       setAddKeyValuePopUp(false);
@@ -41,14 +42,12 @@ const AddKeyValuePopUp = ({
   // fetch data after each addition
   useEffect(() => {
     const fetchUserData = async () => {
-      const res = await fetchUserDataWithUserId(userCredentials._id);
+      const res = await fetchKeyValueWithUserId(userCredentials._id);
       console.log("res== ", res);
-      if(res.success)
-        setKeyValue(res.data.data); 
-      else
-         toast.error(res.error);
+      if (res.success) setKeyValue(res.data.data);
+      else toast.error(res.error);
     };
-    userCredentials._id && fetchUserData();
+    userCredentials._id && !loading && fetchUserData();
   }, [loading]);
 
   return (
@@ -86,6 +85,26 @@ const AddKeyValuePopUp = ({
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
+        {/* checkbox for selecting options to save in sheet also using n8n */}
+        <div className="flex justify-start items-center mb-4">
+          <span>
+            <input
+              checked={sheetSaveState}
+              onChange={(e) => setSheetSaveState(e.target.checked)}
+              id="sheetdata"
+              type="checkbox"
+              className="relative right-6 w-4 h-4 cursor-pointer"
+            />
+          </span>
+          <span>
+            <label
+              htmlFor="sheetdata"
+              className="float-left ml-2 text-sm relative right-6 "
+            >
+              Save in Google Sheet
+            </label>
+          </span>
+        </div>
         {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
         <button
           onClick={handleAddKeyValue}

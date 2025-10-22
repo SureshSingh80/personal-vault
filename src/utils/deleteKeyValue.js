@@ -1,9 +1,9 @@
 import axios from "axios";
 
-export async function deleteKeyValue(userCredentials,keyValueToDelete){
+export async function deleteKeyValue(userCredentials,keyValueToDelete,sheetDeleteState){
     try {
          const res = await axios.delete("/api/deleteKeyValue", {
-        data: { userCredentials, _id: keyValueToDelete._id },
+        data: { userCredentials, _id: keyValueToDelete._id,sheetDeleteState },
        });
        return {success:true,data:res.data};
     } catch (error) {

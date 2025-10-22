@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 import { editKeyValue } from "@/utils/editKeyValue";
-import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
+import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 
 const EditPopUp = ({
   editPopUp,
@@ -16,6 +16,7 @@ const EditPopUp = ({
   setError,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [sheetSaveState, setSheetSaveState] = useState(false);
 
   const handleEditKeyValue = async () => {
     if (!keyValueToEdit.key || !keyValueToEdit.value) {
@@ -25,8 +26,12 @@ const EditPopUp = ({
 
     setLoading(true);
     setError(false);
-    
-    const res = await editKeyValue(keyValueToEdit, userCredentials);
+
+    const res = await editKeyValue(
+      keyValueToEdit,
+      sheetSaveState,
+      userCredentials
+    );
     console.log("res== ", res);
     if (res.success) {
       setEditPopUp(false);
@@ -38,17 +43,15 @@ const EditPopUp = ({
   };
 
   // fetch data after each updation
-     useEffect(() => {
-       const fetchUserData = async () => {
-         const res = await fetchUserDataWithUserId(userCredentials._id);
-         console.log("res== ", res);
-         if(res.success)
-           setKeyValue(res.data.data); 
-         else
-            toast.error(res.error);
-       };
-       userCredentials._id && fetchUserData();
-     }, [loading]);
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const res = await fetchKeyValueWithUserId(userCredentials._id);
+      console.log("res== ", res);
+      if (res.success) setKeyValue(res.data.data);
+      else toast.error(res.error);
+    };
+    userCredentials._id && !loading && fetchUserData();
+  }, [loading]);
 
   return (
     <div
@@ -76,7 +79,7 @@ const EditPopUp = ({
         <input
           type="text"
           placeholder="Enter Key"
-          value={keyValueToEdit?.key || ''}
+          value={keyValueToEdit?.key || ""}
           onChange={(e) =>
             setKeyValueToEdit({ ...keyValueToEdit, key: e.target.value })
           }
@@ -85,12 +88,32 @@ const EditPopUp = ({
         <input
           type="text"
           placeholder="Enter Value"
-          value={keyValueToEdit?.value || ''}
+          value={keyValueToEdit?.value || ""}
           onChange={(e) =>
             setKeyValueToEdit({ ...keyValueToEdit, value: e.target.value })
           }
           className="w-full p-2 border border-gray-300 rounded-md mb-4"
         />
+        {/* checkbox for selecting options to save in sheet also using n8n */}
+        <div className="flex justify-start items-center mb-4">
+          <span>
+            <input
+              checked={sheetSaveState}
+              onChange={(e) => setSheetSaveState(e.target.checked)}
+              id="sheetData"
+              type="checkbox"
+              className="relative right-6 w-4 h-4 cursor-pointer"
+            />
+          </span>
+          <span>
+            <label
+              htmlFor="sheetData"
+              className="float-left ml-2 text-sm relative right-6"
+            >
+              Update in Google Sheet
+            </label>
+          </span>
+        </div>
         {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
         <button
           onClick={handleEditKeyValue}

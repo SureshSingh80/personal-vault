@@ -16,7 +16,7 @@ import NoDataFound from '@/components/NoDataFound'
 import { copyToClipBoard } from "@/utils/copyToClipBoard";
 import SearchBar from "./SearchBar";
 
-const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
+const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) => {
   const [showValue, setShowValue] = useState({});
   const [copied, setCopied] = useState({});
   const [editPopUp, setEditPopUp] = useState(false);
@@ -25,6 +25,7 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
   const [keyValueToDelete, setKeyValueToDelete] = useState({});
   const [addKeyValuePopUp, setAddKeyValuePopUp] = useState(false);
   const [error, setError] = useState(false);
+  const [deleteAllPopUp, setDeleteAllPopUp] = useState(false);
 
   // copy function
   const handleCopy = (value, id) => {
@@ -33,7 +34,7 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
   
   return (
     <>
-      <SearchBar setKeyValue={setKeyValue}/>
+      <SearchBar setKeyValue={setKeyValue} userCredentials={userCredentials}  deleteAllPopUp={deleteAllPopUp} setDeleteAllPopUp={setDeleteAllPopUp} error={error} setError={setError}/>
       {keyValue?.length > 0 ? (
         <div
           className={`w-full ${
@@ -44,7 +45,7 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials }) => {
           {keyValue.map((item) => (
             <div
               key={item._id}
-              className="bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20"
+              className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20 ${deleteAllPopUp ? "blur-sm" : ""}`}
             >
               <div className="key-container">
                 <p className="text-lg font-bold text-slate-900 ">{item.key}</p>

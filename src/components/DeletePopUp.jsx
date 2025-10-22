@@ -3,47 +3,52 @@ import React, { useEffect, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 import Loader from "@/components/Loader";
-import { fetchUserDataWithUserId } from "@/utils/fetchUserDataWithUserId";
+import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 import { toast } from "react-toastify";
 import { deleteKeyValue } from "@/utils/deleteKeyValue";
+import { set } from "mongoose";
 
 const DeletePopUp = ({
   deletePopUp,
   setDeletePopUp,
   setKeyValue,
- 
+
   keyValueToDelete,
   setKeyValueToDelete,
   userCredentials,
-  error,setError
+  error,
+  setError,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [sheetDeleteState, setSheetDeleteState] = useState(false);
 
   const handleDelete = async () => {
     setLoading(true);
-    const res = await deleteKeyValue(userCredentials,keyValueToDelete);
-    console.log("res== ",res);
-    if(res.success){
+    const res = await deleteKeyValue(
+      userCredentials,
+      keyValueToDelete,
+      sheetDeleteState
+    );
+    console.log("res== ", res);
+    if (res.success) {
       setDeletePopUp(false);
       setLoading(false);
-    }else{
-        setLoading(false);
-        setError(res.error);
-     }
+    } else {
+      setLoading(false);
+      setError(res.error);
+    }
   };
 
-   // fetch data after each deletion
-    useEffect(() => {
-      const fetchUserData = async () => {
-        const res = await fetchUserDataWithUserId(userCredentials._id);
-        console.log("res== ", res);
-        if(res.success)
-          setKeyValue(res.data.data); 
-        else
-           toast.error(res.error);
-      };
-      userCredentials._id && fetchUserData();
-    }, [loading]);
+  // fetch data after each deletion
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const res = await fetchKeyValueWithUserId(userCredentials._id);
+      console.log("res== ", res);
+      if (res.success) setKeyValue(res.data.data);
+      else toast.error(res.error);
+    };
+    userCredentials._id && !loading && fetchUserData();
+  }, [loading]);
 
   return (
     <>
@@ -66,6 +71,26 @@ const DeletePopUp = ({
           <p className="text-gray-600 mb-2 text-center">
             Are you sure to Delete this coupon ?
           </p>
+          {/* checkbox for selecting options to save in sheet also using n8n */}
+          <div className="flex justify-start items-center mb-4">
+            <span>
+              <input
+                checked={sheetDeleteState}
+                onChange={(e) => setSheetDeleteState(e.target.checked)}
+                id="sheet"
+                type="checkbox"
+                className="relative right-6 w-4 h-4 cursor-pointer"
+              />
+            </span>
+            <span>
+              <label
+                htmlFor="sheet"
+                className="float-left ml-2 text-sm relative right-6"
+              >
+                Delete also from Google Sheet
+              </label>
+            </span>
+          </div>
           {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
 
           {/* choice for delete */}
