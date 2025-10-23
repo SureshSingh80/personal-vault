@@ -7,7 +7,9 @@ const Image = ({images}) => {
 
     <div className=''>
        <UploadImage />
-    
+    <div>
+       
+    </div>
    
     </div>
   )
