@@ -41,7 +41,7 @@ export async function POST(request){
             return NextResponse.json({message:"SheetSaveState should be true or false"},{status:400});
 
         if(sheetSaveState === true){
-            const n8n_res = await axios.post('http://localhost:5678/webhook/secret-docs-sync',
+            const n8n_res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
                 {action:"add",key:key,value:value,createdAt:new Date.now().toString()},
             );
             console.log("n8n_res= ",n8n_res.data);

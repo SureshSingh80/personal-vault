@@ -28,7 +28,7 @@ export async function DELETE(request){
                 return NextResponse.json({message:"sheetDeleteState should be true or false"},{status:400});
 
             if(sheetDeleteState === true){
-                const n8n_res = await axios.post('http://localhost:5678/webhook/secret-docs-sync',
+                const n8n_res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
                     {action:"delete",key:keyValue.key},
                 );
                 console.log("n8n_res= ",n8n_res.data);
