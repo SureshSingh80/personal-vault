@@ -84,7 +84,11 @@ const page = () => {
               setUserCredentials={setUserCredentials}
             />
           ) : activeImage ? (
-            <Image images={images} />
+            <Image
+              images={images}
+              setImages={setImages}
+              userCredentials={userCredentials}
+            />
           ) : activePdf ? (
             <div>
               <motion.div
