@@ -12,11 +12,16 @@ import DeletePopUp from "@/components/DeletePopUp";
 import EditPopUp from "@/components/EditPopUp";
 import { Plus } from "lucide-react";
 import AddKeyValuePopUp from "@/components/AddKeyValuePopUp";
-import NoDataFound from '@/components/NoDataFound'
+import NoKeyValueFound from "@/components/NoKeyValueFound";
 import { copyToClipBoard } from "@/utils/copyToClipBoard";
 import SearchBar from "./SearchBar";
 
-const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) => {
+const KeyValue = ({
+  keyValue,
+  setKeyValue,
+  userCredentials,
+  setUserCredentials,
+}) => {
   const [showValue, setShowValue] = useState({});
   const [copied, setCopied] = useState({});
   const [editPopUp, setEditPopUp] = useState(false);
@@ -29,23 +34,31 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) 
 
   // copy function
   const handleCopy = (value, id) => {
-    copyToClipBoard(value, id,setCopied);
+    copyToClipBoard(value, id, setCopied);
   };
-  
+
   return (
     <>
-      <SearchBar setKeyValue={setKeyValue} userCredentials={userCredentials}  deleteAllPopUp={deleteAllPopUp} setDeleteAllPopUp={setDeleteAllPopUp} error={error} setError={setError}/>
+      <SearchBar
+        setKeyValue={setKeyValue}
+        userCredentials={userCredentials}
+        deleteAllPopUp={deleteAllPopUp}
+        setDeleteAllPopUp={setDeleteAllPopUp}
+        error={error}
+        setError={setError}
+      />
       {keyValue?.length > 0 ? (
         <div
           className={`w-full ${
             editPopUp || deletePopUp || addKeyValuePopUp ? "blur-sm" : ""
           }`}
         >
-          
           {keyValue.map((item) => (
             <div
               key={item._id}
-              className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20 ${deleteAllPopUp ? "blur-sm" : ""}`}
+              className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20 ${
+                deleteAllPopUp ? "blur-sm" : ""
+              }`}
             >
               <div className="key-container">
                 <p className="text-lg font-bold text-slate-900 ">{item.key}</p>
@@ -107,7 +120,10 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) 
           ))}
         </div>
       ) : (
-        <NoDataFound addKeyValuePopUp={addKeyValuePopUp} setAddKeyValuePopUp={setAddKeyValuePopUp}/>
+        <NoKeyValueFound
+          addKeyValuePopUp={addKeyValuePopUp}
+          setAddKeyValuePopUp={setAddKeyValuePopUp}
+        />
       )}
 
       <DeletePopUp
@@ -115,7 +131,7 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) 
         setDeletePopUp={setDeletePopUp}
         setKeyValue={setKeyValue}
         keyValueToDelete={keyValueToDelete}
-        setKeyValueToDelete={setKeyValueToDelete}        
+        setKeyValueToDelete={setKeyValueToDelete}
         userCredentials={userCredentials}
         error={error}
         setError={setError}
@@ -125,7 +141,7 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) 
         setEditPopUp={setEditPopUp}
         setKeyValue={setKeyValue}
         keyValueToEdit={keyValueToEdit}
-        setKeyValueToEdit={setKeyValueToEdit}        
+        setKeyValueToEdit={setKeyValueToEdit}
         userCredentials={userCredentials}
         error={error}
         setError={setError}
@@ -150,7 +166,10 @@ const KeyValue = ({ keyValue,setKeyValue, userCredentials,setUserCredentials }) 
           <span className="absolute w-12 h-12 rounded-full bg-slate-700 animate-ping opacity-75"></span>
         </div>
         <button
-          onClick={() => {setAddKeyValuePopUp(true); setError(false);}}
+          onClick={() => {
+            setAddKeyValuePopUp(true);
+            setError(false);
+          }}
           className="relative w-14 h-14 rounded-full bg-slate-700 text-white text-xl font-bold shadow-lg hover:bg-slate-600 transition duration-300 flex items-center justify-center"
         >
           <Plus size={24} />

@@ -1,18 +1,19 @@
+import { Upload } from "lucide-react";
 import { CldUploadButton } from "next-cloudinary";
 import React from "react";
 
-const UploadImage = ({setImageUrl}) => {
+const UploadImage = ({ setImageUrl }) => {
   return (
-    <div className="flex justify-end items-center bg-white  left-5 right-5  text-white p-4 shadow-sm    gap-4  fixed       z-50  mt-20">
+    <div className="flex justify-end items-center left-5 right-5 p-4 gap-4 fixed z-50 mt-20">
       <CldUploadButton
-        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-all"
+        className="px-4 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900 transition-all "
         uploadPreset="personal_vault"
         onSuccess={(result) => {
           console.log("result = ", result.info.secure_url);
           setImageUrl(result.info.secure_url);
         }}
       >
-        Upload Image
+        <span className="flex items-center gap-1 cursor-pointer">Upload  <Upload size={18} /></span>
       </CldUploadButton>
     </div>
   );

@@ -1,4 +1,4 @@
-export default function NoDataFound({addKeyValuePopUp,setAddKeyValuePopUp}) {
+export default function NoKeyValueFound({addKeyValuePopUp,setAddKeyValuePopUp}) {
   return (
     <div className={`flex justify-center items-center w-full h-screen ${addKeyValuePopUp ? "blur-sm" : ""}`}>
         <div className="flex flex-col items-center justify-center  text-center py-10 px-4 bg-slate-100 rounded-2xl shadow-md">
