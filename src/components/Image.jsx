@@ -78,7 +78,7 @@ const Image = ({ images, setImages, userCredentials }) => {
   };
 
   const handleDelete = async (id, imageUrl) => {
-    setLoading("deletingImage");
+    setLoading(id);
     const parts = imageUrl.split("/");
     const fileWithExt = parts.pop();
     const publicId = fileWithExt.split(".")[0];
@@ -93,6 +93,11 @@ const Image = ({ images, setImages, userCredentials }) => {
   };
 
   const handleEdit = async (id, description) => {
+    // validation
+    if(!id || !description){
+      toast.error("Please provide a valid description.");
+      return;
+    }
     setEditMode(false);
     setLoading("editingImage");
     const res = await editImage(userCredentials, id, description);
@@ -160,7 +165,7 @@ const Image = ({ images, setImages, userCredentials }) => {
                     className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-red-100 active:scale-95 transition "
                     title="Delete"
                   >
-                    {loading === "deletingImage" ? (
+                    {loading === image._id ? (
                       <CircularProgress size={18} sx={{ color: "#ef4444" }} />
                     ) : (
                       <svg

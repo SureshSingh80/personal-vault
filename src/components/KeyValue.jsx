@@ -83,8 +83,8 @@ const KeyValue = ({
                 deleteAllPopUp ? "blur-sm" : ""
               }`}
             >
-              <div className="key-container flex items-center gap-3">
-                <div className="w-6 h-8 flex items-center justify-center rounded-full bg-slate-600 text-white font-bold text-sm shadow-md">
+              <div className="key-container flex items-center justify-between gap-3 w-full sm:w-auto">
+                <div className="w-6 h-8 flex items-center justify-center rounded-full bg-slate-600 text-white font-bold text-sm shadow-md relative">
                   {index + 1}
                 </div>
                 <div>
