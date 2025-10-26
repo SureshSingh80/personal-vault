@@ -6,11 +6,12 @@ import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
 import { toast } from "react-toastify";
 import NoImageFound from "./NoImageFound";
 import { deleteImage } from "@/utils/deleteImage";
-import { CircularProgress } from "@mui/material";
+import { CircularProgress, Modal } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import { Save } from "lucide-react";
 import { editImage } from "@/utils/editImage";
+import ImageWithModal from "./ImageWithModal";
 
 const Image = ({ images, setImages, userCredentials }) => {
   const [imageUrl, setImageUrl] = useState("");
@@ -23,7 +24,7 @@ const Image = ({ images, setImages, userCredentials }) => {
       setLoading("uploadingImage");
       const res = await addImage(imageUrl, userCredentials);
       if (res.success) {
-        toast.success(res.data.message);
+        toast.success(res?.data?.message);
         setLoading("");
       } else {
         console.log("Error uploading image: ", res.error);
@@ -41,8 +42,8 @@ const Image = ({ images, setImages, userCredentials }) => {
       // Fetch images logic here
       const res = await fetchImageWithUserId(userCredentials._id);
       if (res.success) {
-        console.log("res.data.data = ", res.data.data);
-        setImages(res.data.data);
+        // console.log("res.data.data = ", res?.data?.data);
+        setImages(res?.data?.data);
       } else {
         toast.error(res.error);
         console.log("Error in fetching images: ", res.error);
@@ -84,7 +85,7 @@ const Image = ({ images, setImages, userCredentials }) => {
     const publicId = fileWithExt.split(".")[0];
     const res = await deleteImage(userCredentials, id, publicId);
     if (res.success) {
-      toast.success(res.data.message);
+      toast.success(res?.data?.message);
     } else {
       console.log("Error deleting image: ", res.error);
       toast.error(res.error);
@@ -94,7 +95,7 @@ const Image = ({ images, setImages, userCredentials }) => {
 
   const handleEdit = async (id, description) => {
     // validation
-    if(!id || !description){
+    if (!id || !description) {
       toast.error("Please provide a valid description.");
       return;
     }
@@ -102,7 +103,7 @@ const Image = ({ images, setImages, userCredentials }) => {
     setLoading("editingImage");
     const res = await editImage(userCredentials, id, description);
     if (res.success) {
-      toast.success(res.data.message);
+      toast.success(res?.data?.message);
     } else {
       console.log("Error editing image: ", res.error);
       toast.error(res.error);
@@ -122,12 +123,14 @@ const Image = ({ images, setImages, userCredentials }) => {
                 key={image._id}
                 className="relative group bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
               >
-                {/* Image */}
-                <img
+              
+                {/* <img
                   src={image.imageUrl}
                   alt="Uploaded"
-                  className="w-full  object-cover rounded-t-xl"
-                />
+                  className="w-full h-64 object-cover  rounded-t-xl"
+                /> */}
+                {/* On click -> open modal */}
+               <ImageWithModal src={image.imageUrl} alt={image.description || "Uploaded image"} />
 
                 {/* Overlay Buttons */}
                 <div
@@ -189,8 +192,8 @@ const Image = ({ images, setImages, userCredentials }) => {
                 {/* Footer */}
                 <div className="p-4 text-center text-sm text-gray-600">
                   <div className="flex justify-between ">
-                    {editMode == image._id  ? (
-                       <input
+                    {editMode == image._id ? (
+                      <input
                         type="text"
                         placeholder="Enter description"
                         value={image?.description}
@@ -206,7 +209,6 @@ const Image = ({ images, setImages, userCredentials }) => {
                         className="bg-transparent border-none w-full text-center text-black focus:outline-none"
                       />
                     ) : (
-                     
                       <p className="flex  items-center gap-1">
                         <span className="font-semibold">
                           {image?.description
@@ -217,14 +219,13 @@ const Image = ({ images, setImages, userCredentials }) => {
                     )}
 
                     {/* Edit */}
-                    {editMode === image._id  ? (
-                       <button
+                    {editMode === image._id ? (
+                      <button
                         onClick={() => handleEdit(image._id, image.description)}
                       >
                         <Save className="w-5 h-5 text-gray-600 cursor-pointer hover:text-gray-800 transition" />
                       </button>
                     ) : (
-                     
                       <button
                         onClick={() => setEditMode(image._id)}
                         className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition "
