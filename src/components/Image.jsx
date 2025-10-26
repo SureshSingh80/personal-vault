@@ -7,24 +7,28 @@ import { toast } from "react-toastify";
 import NoImageFound from "./NoImageFound";
 import { deleteImage } from "@/utils/deleteImage";
 import { CircularProgress } from "@mui/material";
-
+import EditIcon from "@mui/icons-material/Edit";
+import SaveIcon from "@mui/icons-material/Save";
+import { Save } from "lucide-react";
+import { editImage } from "@/utils/editImage";
 
 const Image = ({ images, setImages, userCredentials }) => {
   const [imageUrl, setImageUrl] = useState("");
-  const [loading, setLoading] = useState('');
-
+  const [loading, setLoading] = useState("");
+  const [description, setDescription] = useState("");
+  const [editMode, setEditMode] = useState(null);
 
   useEffect(() => {
     const uploadImage = async () => {
-      setLoading('uploadingImage');
+      setLoading("uploadingImage");
       const res = await addImage(imageUrl, userCredentials);
       if (res.success) {
         toast.success(res.data.message);
-        setLoading('');
+        setLoading("");
       } else {
         console.log("Error uploading image: ", res.error);
         toast.error(res.error);
-        setLoading('');
+        setLoading("");
       }
     };
 
@@ -33,7 +37,7 @@ const Image = ({ images, setImages, userCredentials }) => {
 
   useEffect(() => {
     const fetchUserData = async () => {
-      setLoading('fetchingImages');
+      setLoading("fetchingImages");
       // Fetch images logic here
       const res = await fetchImageWithUserId(userCredentials._id);
       if (res.success) {
@@ -43,52 +47,63 @@ const Image = ({ images, setImages, userCredentials }) => {
         toast.error(res.error);
         console.log("Error in fetching images: ", res.error);
       }
-      setLoading('fetchedImages');
+      setLoading("fetchedImages");
     };
 
     userCredentials._id && !loading && fetchUserData();
   }, [loading, userCredentials]);
 
   const handleDownload = async (url) => {
-  try {
-    const response = await fetch(url); 
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
-    const blob = await response.blob();
-
-    // Create a temporary download link
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "image.jpg"; // or extract filename dynamically
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    // Clean up object URL
-    URL.revokeObjectURL(link.href);
-  } catch (error) {
-    toast.error("Failed to download image.");
-    console.error("Download failed:", error);
-  }
-};
-
-
-  const handleDelete = async (id,imageUrl) =>{
-     setLoading("deletingImage");
-     const parts = imageUrl.split("/");
-     const fileWithExt = parts.pop(); 
-     const publicId = fileWithExt.split(".")[0]; 
-     const res = await deleteImage(userCredentials,id,publicId);
-     if (res.success) {
-        toast.success(res.data.message);
-      } else {
-        console.log("Error deleting image: ", res.error);
-        toast.error(res.error);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
       }
-      setLoading("");
-  }
+      const blob = await response.blob();
 
+      // Create a temporary download link
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "image.jpg"; // or extract filename dynamically
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      // Clean up object URL
+      URL.revokeObjectURL(link.href);
+    } catch (error) {
+      toast.error("Failed to download image.");
+      console.error("Download failed:", error);
+    }
+  };
+
+  const handleDelete = async (id, imageUrl) => {
+    setLoading("deletingImage");
+    const parts = imageUrl.split("/");
+    const fileWithExt = parts.pop();
+    const publicId = fileWithExt.split(".")[0];
+    const res = await deleteImage(userCredentials, id, publicId);
+    if (res.success) {
+      toast.success(res.data.message);
+    } else {
+      console.log("Error deleting image: ", res.error);
+      toast.error(res.error);
+    }
+    setLoading("");
+  };
+
+  const handleEdit = async (id, description) => {
+    setEditMode(false);
+    setLoading("editingImage");
+    const res = await editImage(userCredentials, id, description);
+    if (res.success) {
+      toast.success(res.data.message);
+    } else {
+      console.log("Error editing image: ", res.error);
+      toast.error(res.error);
+    }
+    setLoading("");
+  };
 
   return (
     <div className="">
@@ -119,10 +134,10 @@ const Image = ({ images, setImages, userCredentials }) => {
                 >
                   {/* Download */}
                   <button
-                  onClick={() => handleDownload(image.imageUrl)}
-                  className="p-2 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition"
-                  title="Download"
-                >
+                    onClick={() => handleDownload(image.imageUrl)}
+                    className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition "
+                    title="Download"
+                  >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="w-5 h-5 text-blue-600 cursor-pointer"
@@ -141,36 +156,82 @@ const Image = ({ images, setImages, userCredentials }) => {
 
                   {/* Delete */}
                   <button
-                    onClick={() => handleDelete(image._id,image.imageUrl)}
-                    className="p-2 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-red-100 active:scale-95 transition"
+                    onClick={() => handleDelete(image._id, image.imageUrl)}
+                    className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-red-100 active:scale-95 transition "
                     title="Delete"
                   >
-                    {
-                      loading === "deletingImage" ? (
-                         <CircularProgress size={18} sx={{ color: '#ef4444' }} />
-                      ):(
-                        <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-5 h-5 text-red-500 cursor-pointer"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
-                      )
-                    }
+                    {loading === "deletingImage" ? (
+                      <CircularProgress size={18} sx={{ color: "#ef4444" }} />
+                    ) : (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-5 h-5 text-red-500 cursor-pointer"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                    )}
                   </button>
                 </div>
 
                 {/* Footer */}
-                <div className="p-2 text-center text-sm text-gray-600">
-                  Uploaded on {new Date(image.createdAt).toLocaleDateString()}
+                <div className="p-4 text-center text-sm text-gray-600">
+                  <div className="flex justify-between ">
+                    {editMode == image._id  ? (
+                       <input
+                        type="text"
+                        placeholder="Enter description"
+                        value={image?.description}
+                        onChange={(e) =>
+                          setImages((prev) =>
+                            prev.map((img) =>
+                              img._id === image._id
+                                ? { ...img, description: e.target.value }
+                                : img
+                            )
+                          )
+                        }
+                        className="bg-transparent border-none w-full text-center text-black focus:outline-none"
+                      />
+                    ) : (
+                     
+                      <p className="flex  items-center gap-1">
+                        <span className="font-semibold">
+                          {image?.description
+                            ? image.description
+                            : "No description"}
+                        </span>
+                      </p>
+                    )}
+
+                    {/* Edit */}
+                    {editMode === image._id  ? (
+                       <button
+                        onClick={() => handleEdit(image._id, image.description)}
+                      >
+                        <Save className="w-5 h-5 text-gray-600 cursor-pointer hover:text-gray-800 transition" />
+                      </button>
+                    ) : (
+                     
+                      <button
+                        onClick={() => setEditMode(image._id)}
+                        className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition "
+                        title="Edit"
+                      >
+                        <EditIcon
+                          sx={{ fontSize: 20 }}
+                          className="text-orange-700 text-xs"
+                        />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

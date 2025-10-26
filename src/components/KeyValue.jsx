@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useState } from "react";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import EditIcon from "@mui/icons-material/Edit";
@@ -15,6 +15,8 @@ import AddKeyValuePopUp from "@/components/AddKeyValuePopUp";
 import NoKeyValueFound from "@/components/NoKeyValueFound";
 import { copyToClipBoard } from "@/utils/copyToClipBoard";
 import SearchBar from "./SearchBar";
+import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
+import ButtonLoader from "./ButtonLoader";
 
 const KeyValue = ({
   keyValue,
@@ -31,11 +33,32 @@ const KeyValue = ({
   const [addKeyValuePopUp, setAddKeyValuePopUp] = useState(false);
   const [error, setError] = useState(false);
   const [deleteAllPopUp, setDeleteAllPopUp] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // copy function
   const handleCopy = (value, id) => {
     copyToClipBoard(value, id, setCopied);
   };
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const res = await fetchKeyValueWithUserId(userCredentials._id);
+      console.log("res== ", res);
+
+      if (res.success) {
+        if (res?.data?.data) {
+          //  console.log("res.data.data = ", res.data.data);
+          setKeyValue(res.data.data);
+        }
+      } else {
+        console.log("Error in fetching user data in API: ", res.error);
+        toast.error(res.error);
+      }
+      setLoading(false);
+    };
+
+    userCredentials._id && fetchUserData();
+  }, [userCredentials]);
 
   return (
     <>
@@ -53,19 +76,25 @@ const KeyValue = ({
             editPopUp || deletePopUp || addKeyValuePopUp ? "blur-sm" : ""
           }`}
         >
-          {keyValue.map((item) => (
+          {keyValue.map((item, index) => (
             <div
               key={item._id}
               className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20 ${
                 deleteAllPopUp ? "blur-sm" : ""
               }`}
             >
-              <div className="key-container">
-                <p className="text-lg font-bold text-slate-900 ">{item.key}</p>
-                <p>
-                  {format(new Date(item.createdAt), "dd MMM yyyy, hh:mm a")}
-                </p>
+              <div className="key-container flex items-center gap-3">
+                <div className="w-6 h-8 flex items-center justify-center rounded-full bg-slate-600 text-white font-bold text-sm shadow-md">
+                  {index + 1}
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-slate-900">{item.key}</p>
+                  <p className="text-xs text-gray-500">
+                    {format(new Date(item.createdAt), "dd MMM yyyy, hh:mm a")}
+                  </p>
+                </div>
               </div>
+
               <div className=" value-container">
                 <input
                   type={showValue[item._id] ? "text" : "password"}
@@ -118,6 +147,10 @@ const KeyValue = ({
               </div>
             </div>
           ))}
+        </div>
+      ) : loading ? (
+        <div className="flex items-center justify-center h-screen w-full">
+          <div className="w-12 h-12 border-4 border-slate-800 border-dotted rounded-full animate-spin"></div>
         </div>
       ) : (
         <NoKeyValueFound

@@ -45,24 +45,7 @@ const page = () => {
     user && createAndFetchUser();
   }, [user]);
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      const res = await fetchKeyValueWithUserId(userCredentials._id);
-      console.log("res== ", res);
-
-      if (res.success) {
-        if (res?.data?.data) {
-          //  console.log("res.data.data = ", res.data.data);
-          setKeyValue(res.data.data);
-        }
-      } else {
-        console.log("Error in fetching user data in API: ", res.error);
-        toast.error(res.error);
-      }
-    };
-
-    userCredentials._id && fetchUserData();
-  }, [userCredentials]);
+  
 
   return (
     <div className="flex flex-col items-center  min-h-screen bg-gray-50  text-black">
