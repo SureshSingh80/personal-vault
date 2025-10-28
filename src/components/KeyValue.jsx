@@ -16,13 +16,13 @@ import NoKeyValueFound from "@/components/NoKeyValueFound";
 import { copyToClipBoard } from "@/utils/copyToClipBoard";
 import SearchBar from "./SearchBar";
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
-import ButtonLoader from "./ButtonLoader";
+
 
 const KeyValue = ({
   keyValue,
   setKeyValue,
   userCredentials,
-  setUserCredentials,
+ 
 }) => {
   const [showValue, setShowValue] = useState({});
   const [copied, setCopied] = useState({});

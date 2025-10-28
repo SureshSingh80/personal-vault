@@ -4,11 +4,11 @@ import UploadBtn from "./Upload";
 import { addImage } from "@/utils/addImage";
 import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
 import { toast } from "react-toastify";
-import NoImageFound from "./NoImageFound";
+
 import { deleteImage } from "@/utils/deleteImage";
 import { CircularProgress, Modal } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
-import SaveIcon from "@mui/icons-material/Save";
+
 import { Save } from "lucide-react";
 import { editImage } from "@/utils/editImage";
 import ImageWithModal from "./ImageWithModal";
@@ -205,10 +205,10 @@ const Image = ({ images, setImages, userCredentials }) => {
                             )
                           )
                         }
-                        className="bg-transparent border-none w-full text-center text-black focus:outline-none"
+                        className="bg-transparent border-none  text-center text-black focus:outline-none w-60"
                       />
                     ) : (
-                      <p className="flex  items-center gap-1">
+                      <p className="flex  items-center gap-1 w-60">
                         <span className="font-semibold">
                           {image?.description
                             ? image.description

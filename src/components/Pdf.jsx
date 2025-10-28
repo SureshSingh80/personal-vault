@@ -1,21 +1,18 @@
 "use client";
 import React, { useEffect, useState } from "react";
-// import { addImage } from "@/utils/addImage";
-import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
+
+
 import { toast } from "react-toastify";
-import NoPdfFound from "./NoPdfFound";
-// import { deleteImage } from "@/utils/deleteImage";
-import { CircularProgress, Modal } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import SaveIcon from "@mui/icons-material/Save";
+
+
+import { CircularProgress } from "@mui/material";
+
 import {
-  Delete,
-  DeleteIcon,
-  Download,
+ 
   DownloadIcon,
   Pencil,
   Save,
-  Trash,
+ 
   Trash2,
 } from "lucide-react";
 import UploadBtn from "./Upload";
@@ -25,13 +22,12 @@ import { deletePdf } from "@/utils/deletePdf";
 import { editPdf } from "@/utils/editPdf";
 import NotFound from "./NotFound";
 
-// import { editImage } from "@/utils/editImage";
-// import ImageWithModal from "./ImageWithModal";
+
 
 const Image = ({ pdf, setPdf, userCredentials }) => {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState("");
-  const [title, setTitle] = useState("");
+
   const [editMode, setEditMode] = useState(null);
 
   useEffect(() => {

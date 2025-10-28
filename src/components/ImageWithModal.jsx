@@ -1,5 +1,5 @@
-// If using Next.js App Router, uncomment the next line:
-// "use client";
+
+"use client";
 import { useEffect, useState } from "react";
 
 export default function ImageWithModal({ src, alt = "Image preview", thumbClass = "w-full h-64 object-cover rounded-t-xl cursor-pointer" }) {

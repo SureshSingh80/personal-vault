@@ -24,6 +24,7 @@ const page = () => {
   const [activeKeyValue, setActiveKeyValue] = useState(false);
   const [activePdf, setActivePdf] = useState(false);
   const [activeImage, setActiveImage] = useState(false);
+  const [activeTab, setActiveTab] = useState();
 
   useEffect(() => {
     const createAndFetchUser = async () => {
@@ -57,6 +58,8 @@ const page = () => {
         setActiveKeyValue={setActiveKeyValue}
         setActiveImage={setActiveImage}
         setActivePdf={setActivePdf}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
       />
 
       {userCredentials._id ? (
