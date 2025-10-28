@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import UploadImage from "./UploadImage";
+import UploadBtn from "./Upload";
 import { addImage } from "@/utils/addImage";
 import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
 import { toast } from "react-toastify";
@@ -12,9 +12,10 @@ import SaveIcon from "@mui/icons-material/Save";
 import { Save } from "lucide-react";
 import { editImage } from "@/utils/editImage";
 import ImageWithModal from "./ImageWithModal";
+import NotFound from "./NotFound";
 
 const Image = ({ images, setImages, userCredentials }) => {
-  const [imageUrl, setImageUrl] = useState("");
+  const [url, setUrl] = useState("");
   const [loading, setLoading] = useState("");
   const [description, setDescription] = useState("");
   const [editMode, setEditMode] = useState(null);
@@ -22,9 +23,8 @@ const Image = ({ images, setImages, userCredentials }) => {
   useEffect(() => {
     const uploadImage = async () => {
       setLoading("uploadingImage");
-      const res = await addImage(imageUrl, userCredentials);
+      const res = await addImage(url, userCredentials);
       if (res.success) {
-        toast.success(res?.data?.message);
         setLoading("");
       } else {
         console.log("Error uploading image: ", res.error);
@@ -33,8 +33,8 @@ const Image = ({ images, setImages, userCredentials }) => {
       }
     };
 
-    imageUrl && uploadImage();
-  }, [imageUrl]);
+    url && uploadImage();
+  }, [url]);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -54,7 +54,7 @@ const Image = ({ images, setImages, userCredentials }) => {
     userCredentials._id && !loading && fetchUserData();
   }, [loading, userCredentials]);
 
-  const handleDownload = async (url) => {
+  const handleDownload = async (url, description) => {
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -65,7 +65,7 @@ const Image = ({ images, setImages, userCredentials }) => {
       // Create a temporary download link
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = "image.jpg"; // or extract filename dynamically
+      link.download = description ? description : "image.jpg"; // or extract filename dynamically
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -73,13 +73,14 @@ const Image = ({ images, setImages, userCredentials }) => {
       // Clean up object URL
       URL.revokeObjectURL(link.href);
     } catch (error) {
-      toast.error("Failed to download image.");
+      toast.error("Failed to download image.");        
       console.error("Download failed:", error);
     }
   };
 
   const handleDelete = async (id, imageUrl) => {
     setLoading(id);
+    console.log("Image Url=", imageUrl);
     const parts = imageUrl.split("/");
     const fileWithExt = parts.pop();
     const publicId = fileWithExt.split(".")[0];
@@ -113,7 +114,7 @@ const Image = ({ images, setImages, userCredentials }) => {
 
   return (
     <div className="">
-      <UploadImage setImageUrl={setImageUrl} />
+      <UploadBtn setUrl={setUrl} type="image" />
       <div className="">
         {/* grid system for show all images */}
         {images && images.length > 0 ? (
@@ -121,16 +122,14 @@ const Image = ({ images, setImages, userCredentials }) => {
             {images.map((image) => (
               <div
                 key={image._id}
-                className="relative group bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
+                className="relative group w-full bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
               >
-              
-                {/* <img
-                  src={image.imageUrl}
-                  alt="Uploaded"
-                  className="w-full h-64 object-cover  rounded-t-xl"
-                /> */}
+                
                 {/* On click -> open modal */}
-               <ImageWithModal src={image.imageUrl} alt={image.description || "Uploaded image"} />
+                <ImageWithModal
+                  src={image?.imageUrl}
+                  alt={image?.description || "Uploaded image"}
+                />
 
                 {/* Overlay Buttons */}
                 <div
@@ -142,7 +141,7 @@ const Image = ({ images, setImages, userCredentials }) => {
                 >
                   {/* Download */}
                   <button
-                    onClick={() => handleDownload(image.imageUrl)}
+                    onClick={() => handleDownload(image?.imageUrl,image?.description)}
                     className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition "
                     title="Download"
                   >
@@ -164,11 +163,11 @@ const Image = ({ images, setImages, userCredentials }) => {
 
                   {/* Delete */}
                   <button
-                    onClick={() => handleDelete(image._id, image.imageUrl)}
+                    onClick={() => handleDelete(image?._id, image?.imageUrl)}
                     className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-red-100 active:scale-95 transition "
                     title="Delete"
                   >
-                    {loading === image._id ? (
+                    {loading === image?._id ? (
                       <CircularProgress size={18} sx={{ color: "#ef4444" }} />
                     ) : (
                       <svg
@@ -192,7 +191,7 @@ const Image = ({ images, setImages, userCredentials }) => {
                 {/* Footer */}
                 <div className="p-4 text-center text-sm text-gray-600">
                   <div className="flex justify-between ">
-                    {editMode == image._id ? (
+                    {editMode == image?._id ? (
                       <input
                         type="text"
                         placeholder="Enter description"
@@ -221,13 +220,13 @@ const Image = ({ images, setImages, userCredentials }) => {
                     {/* Edit */}
                     {editMode === image._id ? (
                       <button
-                        onClick={() => handleEdit(image._id, image.description)}
+                        onClick={() => handleEdit(image?._id, image?.description)}
                       >
                         <Save className="w-5 h-5 text-gray-600 cursor-pointer hover:text-gray-800 transition" />
                       </button>
                     ) : (
                       <button
-                        onClick={() => setEditMode(image._id)}
+                        onClick={() => setEditMode(image?._id)}
                         className="p-1 rounded-full bg-white/90 backdrop-blur-md shadow-md hover:bg-blue-100 active:scale-95 transition "
                         title="Edit"
                       >
@@ -248,7 +247,8 @@ const Image = ({ images, setImages, userCredentials }) => {
           </div>
         ) : (
           <div className="flex items-center justify-center h-screen w-full">
-            <NoImageFound setImageUrl={setImageUrl} />
+            {/* <NoImageFound  /> */}
+            <NotFound type="image"/>
           </div>
         )}
       </div>

@@ -13,12 +13,14 @@ import { toast, ToastContainer } from "react-toastify";
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 import SearchBar from "@/components/SearchBar";
 import Image from "@/components/Image";
+import Pdf from "@/components/Pdf";
 
 const page = () => {
   const { user, isLoaded } = useUser();
   const [userCredentials, setUserCredentials] = useState({});
   const [keyValue, setKeyValue] = useState([]);
   const [images, setImages] = useState([]);
+  const [pdf,setPdf] = useState([]);
   const [activeKeyValue, setActiveKeyValue] = useState(false);
   const [activePdf, setActivePdf] = useState(false);
   const [activeImage, setActiveImage] = useState(false);
@@ -73,29 +75,11 @@ const page = () => {
               userCredentials={userCredentials}
             />
           ) : activePdf ? (
-            <div>
-              <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: "easeInOut" }}
-                className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-50 text-center px-4"
-              >
-                <div className="bg-white p-8 rounded-xl shadow-xl max-w-md">
-                  <div className="text-5xl mb-4">📄</div>{" "}
-                  {/* Change to 📄 for PDF */}
-                  <h2 className="text-3xl font-bold text-indigo-600">
-                    Coming Soon!
-                  </h2>
-                  <p className="text-gray-600 mt-2">
-                    The <strong>PDF Upload</strong> feature is on its way.
-                  </p>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Stay tuned! We’re working hard to bring this feature to
-                    life. 🚧
-                  </p>
-                </div>
-              </motion.div>
-            </div>
+             <Pdf
+              pdf={pdf}
+              setPdf={setPdf}
+              userCredentials={userCredentials}
+            />
           ) : (
             <div className="flex items-center justify-center min-h-screen bg-gray-50">
               <motion.div
