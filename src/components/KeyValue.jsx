@@ -62,6 +62,7 @@ const KeyValue = ({
 
   return (
     <>
+    {/* for searching, filtering and deletion */}
       <SearchBar
         setKeyValue={setKeyValue}
         userCredentials={userCredentials}

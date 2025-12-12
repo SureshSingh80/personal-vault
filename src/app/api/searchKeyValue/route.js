@@ -9,7 +9,7 @@ export async function GET(request){
         const  {searchParams}  = new URL(request.url);
         const userCredentials = JSON.parse(searchParams.get('userCredentials'));
         const searchItem = searchParams.get('searchItem');
-        // console.log("userCredentials= ",userCredentials," searchItem= ",searchItem);
+        console.log("userCredentials= ",userCredentials," searchItem= ",searchItem);
 
         if(!userCredentials?._id) 
             return NextResponse.json({message:"Missing required fields"},{status:400});
