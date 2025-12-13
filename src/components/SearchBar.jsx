@@ -49,8 +49,10 @@ const SearchBar = ({
       const res = await fetchFilteredData(userCredentials, filter);
       console.log("res from filter= ", res);
       if (res.success) {
-        if (res.data?.data?.length > 0) setKeyValue(res.data.data);
-        else setKeyValue([]);
+        if (res.data?.data?.length > 0) 
+          setKeyValue(res.data.data);
+        else 
+          setKeyValue([]);
       } else {
         toast.error(res.error + "from filter");
       }
@@ -104,6 +106,7 @@ const SearchBar = ({
             </option>
             <option value="latest">Latest Created</option>
             <option value="oldest">Oldest Created</option>
+            <option value="random">Random</option>
           </select>
         </div>
 

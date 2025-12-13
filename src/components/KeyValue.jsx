@@ -80,7 +80,7 @@ const KeyValue = ({
           {keyValue.map((item, index) => (
             <div
               key={item._id}
-              className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-36 last:mb-20 ${
+              className={`bg-white rounded-xl shadow-lg p-4 mx-4 my-2 flex   items-center justify-between relative key-value-items first:mt-58  sm:first:mt-36 last:mb-20 ${
                 deleteAllPopUp ? "blur-sm" : ""
               }`}
             >

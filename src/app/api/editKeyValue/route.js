@@ -37,10 +37,15 @@ export async function POST(request){
                 return NextResponse.json({message:"SheetSaveState should be true or false"},{status:400});
 
             if(sheetSaveState === true){
-                const n8n_res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
+                 try {
+                     await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
                     {action:"edit",key:newKey,value:newValue,createdAt:new Date.now().toString()},
-                );
-                console.log("n8n_res= ",n8n_res.data);
+                    );
+                    console.log("✅ Edit in Sheet successfully");
+                 } catch (error) {
+                      console.warn("⚠️ Failed to Connect with n8n:", error.message);
+                 }
+             
             }
         await session.commitTransaction();
         return NextResponse.json({data:keyValue},{status:200});

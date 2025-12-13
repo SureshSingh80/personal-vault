@@ -28,10 +28,14 @@ export async function DELETE(request){
                 return NextResponse.json({message:"sheetDeleteState should be true or false"},{status:400});
 
             if(sheetDeleteState === true){
-                const n8n_res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
-                    {action:"delete",key:keyValue.key},
-                );
-                console.log("n8n_res= ",n8n_res.data);
+                 try {
+                      await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
+                            {action:"delete",key:keyValue.key},
+                        );
+                        console.log("✅ Deletion in Sheet successfully");
+                 } catch (error) {
+                    console.warn("⚠️ Failed to Connect with n8n:", error.message);
+                 }
             }
          await session.commitTransaction();
          return NextResponse.json({data:keyValue},{status:200});

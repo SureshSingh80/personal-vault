@@ -2,6 +2,7 @@ import { dbConnect } from "@/lib/dbConnect";
 import KeyValue from "@/models/KeyValue";
 import { NextResponse } from "next/server";
 import CryptoJS from "crypto-js";
+import { ObjectId } from "mongodb";
 
 export async function GET(request) {
   try {
@@ -10,22 +11,45 @@ export async function GET(request) {
     const userCredentials = JSON.parse(searchParams.get("userCredentials"));
     const filter = searchParams.get("filter");
 
+    let filteredData =[];
+
     console.log("userCredentials= ", userCredentials, " filterData= ", filter);
 
-    let sortOption = {};
-
-    if (filter === "latest") {
-      sortOption = { createdAt: -1 };
+    if (!userCredentials?._id) {
+      return NextResponse.json(
+        { message: "Missing user credentials" },
+        { status: 400 }
+      );
     }
 
-    if (filter === "oldest") {
-      sortOption = { createdAt: 1 };
+    if (filter === "random") {
+      // const userObjectId = new mongoose.Types.ObjectId(userCredentials._id);
+      filteredData = await KeyValue.aggregate([
+        {
+          $match: { userId: new ObjectId(userCredentials._id) },
+        },
+        { $sample: { size: 10000 } } // safe large number
+      ]);
+
+      console.log("Randomly sampled data: ", filteredData);
+    } else {
+
+      let sortOption = {};
+      if (filter === "latest") {
+        sortOption = { createdAt: -1 };
+      }
+
+      if (filter === "oldest") {
+        sortOption = { createdAt: 1 };
+      }
+
+      // This works for ALL cases: latest, oldest, AND empty filter
+      filteredData = await KeyValue.find({
+        userId: userCredentials._id,
+      }).sort(sortOption);
     }
 
-    // This works for ALL cases: latest, oldest, AND empty filter
-    const filteredData = await KeyValue.find({
-      userId: userCredentials._id,
-    }).sort(sortOption);
+    
 
     if(filteredData && filteredData.length > 0){
                   // decrypt all value fields
