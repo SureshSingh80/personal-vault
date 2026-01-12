@@ -10,7 +10,7 @@ export async function deleteAllKeyValue(userCredentials) {
        return { success: true, data: res.data };
    } catch (error) {
        console.error("Error deleting all key-value pairs: ", error);
-       return { success: false, error: error.response.data.message };
+       return { success: false, error: error?.response?.data?.message};
    }
 
 }

@@ -6,6 +6,6 @@ export async function fetchImageWithUserId(userId) {
       return {success:true,data:res.data};
    } catch (error) {
         console.log("Error in fetchImageWithUserId: ",error);
-        return {success:false,error:error.response?.data?.message};
+        return {success:false,error:error?.response?.data?.message};
    }
 }

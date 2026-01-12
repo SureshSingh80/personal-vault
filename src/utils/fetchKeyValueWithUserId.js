@@ -7,6 +7,6 @@ export async function fetchKeyValueWithUserId(userId){
 
     } catch (error) {
         console.log("Error in fetching user data in API: ", error);
-        return {success:false,error:error.response.data.message};
+        return {success:false,error:error?.response?.data?.message};
     }
 }

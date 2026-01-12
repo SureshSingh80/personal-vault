@@ -1,18 +1,20 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import UploadBtn from "./Upload";
+
 import { addImage } from "@/utils/addImage";
 import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
 import { toast } from "react-toastify";
 
 import { deleteImage } from "@/utils/deleteImage";
-import { CircularProgress, Modal } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 
 import { Save } from "lucide-react";
 import { editImage } from "@/utils/editImage";
 import ImageWithModal from "./ImageWithModal";
 import NotFound from "./NotFound";
+
+import {  ImageToolBar } from "./ImageToolBar";
 
 const Image = ({ images, setImages, userCredentials }) => {
   const [url, setUrl] = useState("");
@@ -113,12 +115,22 @@ const Image = ({ images, setImages, userCredentials }) => {
   };
 
   return (
-    <div className="">
-      <UploadBtn setUrl={setUrl} type="image" />
+    <>
+     
+      <div className="">
+      <div className="flex">
+        <ImageToolBar
+         setUrl={setUrl}
+         setImages={setImages}
+         userCredentials={userCredentials}
+         loading={loading}
+         setLoading={setLoading}
+        />       
+      </div>
       <div className="">
         {/* grid system for show all images */}
-        {images && images.length > 0 ? (
-          <div className="img-container mt-40 relative left-5 mr-10">
+        {images && images.length > 0 && loading!="fetchingImages" ? (
+          <div className="img-container mt-60 md:mt-40 relative left-5 mr-10">
             {images.map((image) => (
               <div
                 key={image._id}
@@ -253,6 +265,8 @@ const Image = ({ images, setImages, userCredentials }) => {
         )}
       </div>
     </div>
+    </>
+   
   );
 };
 

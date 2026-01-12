@@ -21,6 +21,7 @@ import { fetchPdfWithUserId } from "@/utils/fetchPdfWithUserId";
 import { deletePdf } from "@/utils/deletePdf";
 import { editPdf } from "@/utils/editPdf";
 import NotFound from "./NotFound";
+import PdfToolBar from "./PdfToolBar";
 
 
 
@@ -123,7 +124,9 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
 
   return (
     <div className="">
-      <UploadBtn setUrl={setUrl} type="pdf" />
+     <div>
+       <PdfToolBar setUrl={setUrl} />
+     </div>
       <div className="">
         {/* grid system for show all images */}
         {pdf && pdf.length > 0 ? (

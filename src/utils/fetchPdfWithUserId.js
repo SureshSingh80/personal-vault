@@ -6,6 +6,6 @@ export async function fetchPdfWithUserId(userId) {
       return {success:true,data:res.data};
    } catch (error) {
         console.log("Error in fetchPdfWithUserId: ",error);
-        return {success:false,error:error.response?.data?.message};
+        return {success:false,error:error?.response?.data?.message};
    }
 }

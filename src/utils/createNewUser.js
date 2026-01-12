@@ -10,6 +10,6 @@ export async function createNewUser(user){
         return {success:true,data:res.data};
     } catch (error) {
         // console.log("Error in creating or fetching user",error);
-        return {success:false,error:error.response.data.message};
+        return {success:false,error:error?.response?.data?.message};
     }
 }

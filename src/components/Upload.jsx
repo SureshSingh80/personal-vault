@@ -11,9 +11,10 @@ const UploadBtn = ({ setUrl, type}) => {
       : ["jpg", "jpeg", "png", "webp", "gif"]; // ✅ restrict to common images
 
   return (
-    <div className="flex justify-end items-center p-4 gap-4 fixed z-50 mt-20 right-5">
+          <div className="text-center ">
+
       <CldUploadButton
-        className="px-4 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900 active:scale-95 transition-all"
+        className="w-full px-4 py-2 bg-slate-800 text-white rounded-md hover:bg-slate-900 active:scale-95 transition-all text-sm md:text-base text-center "
         uploadPreset="personal_vault"
         options={{
           resource_type: "auto",
@@ -32,7 +33,7 @@ const UploadBtn = ({ setUrl, type}) => {
           alert(error?.status ? error.status : "Upload failed!");
         }}
       >
-        <span className="flex items-center gap-1 cursor-pointer select-none">
+        <span className="flex items-center text-center gap-1 cursor-pointer select-none">
           Upload {type === "pdf" ? "PDF" : "Image"} <Upload size={18} />
         </span>
       </CldUploadButton>
