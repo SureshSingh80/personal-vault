@@ -70,8 +70,9 @@ const KeyValue = ({
         setDeleteAllPopUp={setDeleteAllPopUp}
         error={error}
         setError={setError}
+        setLoading={setLoading}
       />
-      {keyValue?.length > 0 ? (
+      {keyValue?.length > 0 && !loading ? (
         <div
           className={`w-full ${
             editPopUp || deletePopUp || addKeyValuePopUp ? "blur-sm" : ""

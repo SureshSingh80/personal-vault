@@ -130,11 +130,11 @@ const Image = ({ images, setImages, userCredentials }) => {
       <div className="">
         {/* grid system for show all images */}
         {images && images.length > 0 && loading!="fetchingImages" ? (
-          <div className="img-container mt-60 md:mt-40 relative left-5 mr-10">
+          <div className="docs-container mt-60 md:mt-40 relative left-5 mr-10">
             {images.map((image) => (
               <div
                 key={image._id}
-                className="relative group w-full bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
+                className="relative group w-full  bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
               >
                 
                 {/* On click -> open modal */}
@@ -146,7 +146,7 @@ const Image = ({ images, setImages, userCredentials }) => {
                 {/* Overlay Buttons */}
                 <div
                   className="
-                  absolute top-2 right-2 flex gap-2
+                  absolute top-3 right-3 flex gap-2 z-10
                   opacity-100 sm:opacity-0 sm:group-hover:opacity-100
                   transition-opacity duration-300
         "

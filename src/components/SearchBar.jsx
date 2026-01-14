@@ -15,6 +15,7 @@ const SearchBar = ({
   setDeleteAllPopUp,
   error,
   setError,
+  setLoading
 }) => {
   // const [userCredentials, setUserCredentials] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
@@ -30,6 +31,7 @@ const SearchBar = ({
 
   useEffect(() => {
     const handleSearch = async () => {
+      setLoading(true);
       const res = await searchKeyValue(userCredentials, debouncedSearchTerm);
       console.log("res= ", res);
 
@@ -40,12 +42,14 @@ const SearchBar = ({
       } else {
         toast.error(res.error);
       }
+      setLoading(false);
     };
     userCredentials._id && handleSearch();
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
     const handleFilter = async () => {
+      setLoading(true);
       const res = await fetchFilteredData(userCredentials, filter);
       console.log("res from filter= ", res);
       if (res.success) {
@@ -56,6 +60,7 @@ const SearchBar = ({
       } else {
         toast.error(res.error + "from filter");
       }
+      setLoading(false);
     };
 
     userCredentials._id && handleFilter();

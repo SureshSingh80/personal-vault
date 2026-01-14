@@ -15,13 +15,13 @@ import {
  
   Trash2,
 } from "lucide-react";
-import UploadBtn from "./Upload";
+
 import { addPdf } from "@/utils/addPdf";
 import { fetchPdfWithUserId } from "@/utils/fetchPdfWithUserId";
 import { deletePdf } from "@/utils/deletePdf";
 import { editPdf } from "@/utils/editPdf";
 import NotFound from "./NotFound";
-import PdfToolBar from "./PdfToolBar";
+import {PdfToolBar} from "./PdfToolBar";
 
 
 
@@ -125,27 +125,37 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
   return (
     <div className="">
      <div>
-       <PdfToolBar setUrl={setUrl} />
+       <PdfToolBar 
+        setUrl={setUrl}
+        setPdf={setPdf}
+        userCredentials={userCredentials}
+        loading={loading}
+        setLoading={setLoading}
+       />
      </div>
       <div className="">
         {/* grid system for show all images */}
-        {pdf && pdf.length > 0 ? (
-          <div className="img-container mt-40 relative left-5 mr-10 ">
+        {pdf && pdf.length > 0 && loading!="fetchingPdf" ? (
+          <div className="docs-container mt-60 md:mt-40 relative left-5 mr-10  ">
             {pdf.map((file) => (
-              <a
-                href={file.pdfUrl}
-                target="_blank"
-                key={file._id}
-                rel="noopener noreferrer"
-              >
+            
                 <div
                   key={file._id}
-                  className="relative group w-full p-8   bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
+                  onClick={() => window.open(file.pdfUrl, "_blank", "noopener,noreferrer")}
+                  className="relative cursor-pointer group w-full p-4 mr-2  bg-white rounded-xl overflow-hidden border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"
                 >
-                  {/* edit and delete button */}
-                  {/* edit and delete buttons */}
-                  <div className="absolute top-3 right-3 flex gap-2 z-10">
-                    {/* Edit or Save Button */}
+                  
+                  {/* edit and delete buttons Overlay */}
+                  <div
+                    className="
+                      absolute top-3 right-3 z-10 flex gap-2
+                      opacity-100
+                      lg:opacity-0 lg:group-hover:opacity-100
+                      transition-opacity duration-200
+                      pointer-events-auto
+                    "
+                  >
+                    {/* Edit / Save Button */}
                     {editMode === file?._id ? (
                       <button
                         onClick={(e) => {
@@ -153,8 +163,10 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                           e.preventDefault();
                           handleEdit(file?._id, file?.title);
                         }}
+                        className="p-2 bg-white/90 rounded-full shadow hover:bg-gray-100 transition"
+                        title="Save"
                       >
-                        <Save className="w-5 h-5 text-gray-600 cursor-pointer hover:text-gray-800 transition" />
+                        <Save className="w-5 h-5 text-gray-600 hover:text-gray-800" />
                       </button>
                     ) : (
                       <button
@@ -163,7 +175,7 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                           e.preventDefault();
                           setEditMode(file?._id);
                         }}
-                        className="p-2 bg-white/80 hover:bg-orange-100 rounded-full shadow transition cursor-pointer"
+                        className="p-2 bg-white/90 hover:bg-orange-100 rounded-full shadow transition"
                         title="Edit"
                       >
                         <Pencil className="text-orange-500" size={18} />
@@ -172,11 +184,9 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
 
                     {/* Delete Button */}
                     {loading === file?._id ? (
-                      <CircularProgress
-                        size={18}
-                        sx={{ color: "#ef4444" }}
-                        className="relative top-2"
-                      />
+                      <div className="p-2 bg-white/90 rounded-full shadow flex items-center justify-center">
+                        <CircularProgress size={18} sx={{ color: "#ef4444" }} />
+                      </div>
                     ) : (
                       <button
                         onClick={(e) => {
@@ -184,13 +194,17 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                           e.preventDefault();
                           handleDelete(file?._id, file?.pdfUrl);
                         }}
-                        className="p-2 bg-white/80 hover:bg-red-100 rounded-full shadow  cursor-pointer active:scale-95 hover:shadow-md  transition-all duration-150"
+                        className="
+                          p-2 bg-white/90 hover:bg-red-100 rounded-full shadow
+                          transition-all duration-150 active:scale-95
+                        "
                         title="Delete"
                       >
                         <Trash2 className="text-red-500" size={18} />
                       </button>
                     )}
                   </div>
+
 
                   <div className="mt-12 flex flex-col   items-center justify-center">
                     {/* PDF Icon */}
@@ -208,7 +222,7 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                     <div onClick={(e)=>{
                           e.stopPropagation();
                           e.preventDefault();
-                    }} className="w-full flex justify-center">
+                    }} className="w-full flex justify-center mb-3">
                       {editMode === file?._id ? (
                         <input
                           type="text"
@@ -233,14 +247,14 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                     </div>
 
                     {/* download button */}
-                    <div className=" flex mt-8 mb-2  text-center absolute bottom-2">
+                    <div className=" flex  text-center absolute bottom-2">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           e.preventDefault();
                           handleDownload(file?.pdfUrl, file?.title);
                         }}
-                        className=" flex px-2 py-1 bg-slate-800 cursor-pointer text-white rounded-lg shadow hover:bg-slate-900 active:scale-95 transition text-sm"
+                        className=" flex px-2 py-1  bg-slate-800 cursor-pointer text-white rounded-lg shadow hover:bg-slate-900 active:scale-95 transition text-sm"
                       >
                         <span className="mr-2 ">
                           <DownloadIcon size={18} />
@@ -251,7 +265,7 @@ const Image = ({ pdf, setPdf, userCredentials }) => {
                   </div>
                   {/* Edit button */}
                 </div>
-              </a>
+             
             ))}
           </div>
         ) : loading === "fetchingPdf" ? (
