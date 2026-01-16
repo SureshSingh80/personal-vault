@@ -14,6 +14,7 @@ import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 import SearchBar from "@/components/SearchBar";
 import Image from "@/components/Image";
 import Pdf from "@/components/Pdf";
+import { DoorOpen, Hand, ShieldCheck, Sparkles } from "lucide-react";
 
 const page = () => {
   const { user, isLoaded } = useUser();
@@ -91,13 +92,16 @@ const page = () => {
                 transition={{ duration: 0.5, ease: "easeInOut" }}
                 className="bg-white p-8 rounded-xl shadow-lg text-center max-w-md"
               >
-                <h2 className="text-3xl font-bold text-indigo-600">
-                  🚀 Ready to Launch
+                <ShieldCheck className="w-7 h-7 text-center text-indigo-500 mx-auto" />
+               <h2 className="text-3xl font-bold text-indigo-600">
+               
+                  Welcome {userCredentials?.username}
                 </h2>
+                 
                 <p className="text-gray-700 mt-2">
-                  Use the navbar to explore your <strong>Keys</strong>,{" "}
-                  <strong>Images</strong>, or <strong>PDFs</strong>.
+                  Get started by managing your <strong>Key-Value data</strong>, <strong>Images</strong>, or <strong>PDF documents</strong> using the navigation above.
                 </p>
+
               </motion.div>
             </div>
           )}

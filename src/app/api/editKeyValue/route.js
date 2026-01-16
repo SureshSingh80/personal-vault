@@ -38,7 +38,7 @@ export async function POST(request){
 
             if(sheetSaveState === true){
                  try {
-                     await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
+                     const res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
                     {action:"edit",key:newKey,value:newValue,createdAt:new Date.now().toString()},
                     );
                     console.log("✅ Edit in Sheet successfully");

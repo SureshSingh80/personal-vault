@@ -28,7 +28,8 @@ export default function Home() {
         </div>
 
         <div>
-          <p className="mx-4 text-center">Store and organize API tokens, SSH keys, secrets, and project documents securely — just for you.</p>
+          <p className="mx-4 text-center mb-2"> Securely store and manage your personal key-value data, images, and PDF documents — all in one private vault.</p>
+
         </div>
 
         {!isSignedIn ? (
