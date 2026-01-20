@@ -96,4 +96,18 @@ body {
   }
 }
 
+/* For extra large screens (≥ 1600px): show 5 images */
+@media (min-width: 1600px) {
+  .docs-container {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* For extra large screens (≥ 1700px): show 5 images */
+@media (min-width: 1700px) {
+  .docs-container {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}
+
 

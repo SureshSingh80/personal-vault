@@ -104,7 +104,7 @@ export const PdfToolBar = ({setUrl,setPdf,userCredentials,loading,setLoading}) =
         </div>
         {/* Upload button */}
          <div className='mt-2 md:mt-0'>
-             <UploadBtn  setUrl={setUrl} type="image" />
+             <UploadBtn  setUrl={setUrl} type="pdf" />
          </div>
         </div>
     </div>
