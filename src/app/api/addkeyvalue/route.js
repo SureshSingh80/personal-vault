@@ -12,7 +12,7 @@ export async function POST(request){
     try {
         await dbConnect();
         const {key,value,userCredentials,sheetSaveState} = await request.json();
-        console.log("key= ",key," value= ",value," userCredentials= ",userCredentials," sheetSaveState= ",sheetSaveState);
+        // console.log("key= ",key," value= ",value," userCredentials= ",userCredentials," sheetSaveState= ",sheetSaveState);
 
         if(!key || !value || !userCredentials?._id) 
             return NextResponse.json({message:"Missing required fields"},{status:400});

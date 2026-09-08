@@ -9,9 +9,10 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.36.2",
+    "@clerk/nextjs": "^6.36.10",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@google/genai": "^2.21.0",
     "@mui/icons-material": "^7.2.0",
     "@mui/material": "^7.2.0",
     "axios": "^1.11.0",
@@ -20,9 +21,10 @@
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.1",
     "framer-motion": "^12.23.12",
+    "fuse.js": "^7.5.0",
     "lucide-react": "^0.536.0",
     "mongoose": "^8.17.0",
-    "next": "^15.5.9",
+    "next": "^16.1.6",
     "next-cloudinary": "^6.16.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",

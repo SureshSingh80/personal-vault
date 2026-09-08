@@ -56,6 +56,8 @@ const Navbar = ({ setActiveKeyValue, setActiveImage, setActivePdf,activeTab,setA
         >
           Pdf
         </button>
+
+    
       </div>
 
       <div className="mr-4">

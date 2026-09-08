@@ -15,8 +15,11 @@ import SearchBar from "@/components/SearchBar";
 import Image from "@/components/Image";
 import Pdf from "@/components/Pdf";
 import { DoorOpen, Hand, ShieldCheck, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const page = () => {
+
+  const router  = useRouter();
   const { user, isLoaded } = useUser();
   const [userCredentials, setUserCredentials] = useState({});
   const [keyValue, setKeyValue] = useState([]);
@@ -92,8 +95,8 @@ const page = () => {
                 transition={{ duration: 0.5, ease: "easeInOut" }}
                 className="bg-white p-8 rounded-xl shadow-lg text-center max-w-md"
               >
-                <ShieldCheck className="w-7 h-7 text-center text-indigo-500 mx-auto" />
-               <h2 className="text-3xl font-bold text-indigo-600">
+                <ShieldCheck className="w-7 h-7 text-center text-slate-700 mx-auto" />
+               <h2 className="text-3xl font-bold text-slate-700">
                
                   Welcome {userCredentials?.username}
                 </h2>
@@ -103,6 +106,50 @@ const page = () => {
                 </p>
 
               </motion.div>
+
+              {/* ask Ai */}
+              <motion.button
+                onClick={() => router.push("/askAi/key-value")}
+                initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                whileHover={{
+                  scale: 1.06,
+                  y: -3,
+                }}
+                whileTap={{ scale: 0.95 }}
+                transition={{
+                  duration: 0.3,
+                  ease: "easeOut",
+                }}
+                className="
+                  fixed bottom-6 right-6 z-50
+                  flex items-center gap-2
+                  rounded-full
+                  bg-slate-800
+                  px-5 py-3
+                  font-semibold text-white
+                  shadow-lg shadow-slate-200
+                  transition-colors
+                  hover:bg-slate-900
+                  cursor-pointer
+                "
+              >
+                <motion.div
+                  animate={{
+                    rotate: [0, 10, -10, 0],
+                    scale: [1, 1.15, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    repeatDelay: 2,
+                  }}
+                >
+                  <Sparkles className="h-5 w-5" />
+                </motion.div>
+
+                <span>AI Mode</span>
+              </motion.button>
             </div>
           )}
         </>
