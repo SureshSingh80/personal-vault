@@ -146,10 +146,9 @@ const AskAI = () => {
           ...prev,
           {
             role: "assistant",
-            content:
-              res.data?.response ||
-              res.data?.message ||
-              "No response received.",
+            key: res.data.key,
+            value: res.data.response,
+            content: `Key: ${res.data.key}\nValue: ${res.data.response}`,
           },
         ]);
       } else {
@@ -183,17 +182,17 @@ const AskAI = () => {
     <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-100 text-slate-800">
 
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between border-b border-slate-600 bg-slate-700 px-4 py-3 shadow-sm sm:px-6 sm:py-4">
+      <header className="flex shrink-0 items-center justify-between border-b border-slate-600 bg-slate-700 px-2 py-1 shadow-sm sm:px-6 sm:py-4">
 
         <div className="flex min-w-0 items-center gap-3">
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-inner sm:h-11 sm:w-11">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-inner sm:h-11 sm:w-11">
             <Sparkles className="h-5 w-5" />
           </div>
 
           <div className="min-w-0">
 
-            <h1 className="text-base font-bold text-white sm:text-lg">
+            <h1 className="text-base font-bold text-white sm:text-sm">
               Ask AI
             </h1>
 
@@ -260,7 +259,7 @@ const AskAI = () => {
                 {/* AI Icon */}
                 {item.role === "assistant" && (
 
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-700 text-white shadow-sm sm:h-9 sm:w-9">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-700 text-white shadow-sm sm:h-9 sm:w-9">
 
                     <Bot className="h-4 w-4 sm:h-5 sm:w-5" />
 
@@ -270,7 +269,7 @@ const AskAI = () => {
 
                 {/* Message */}
                 <div
-                  className={`group relative max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-sm sm:max-w-[75%] sm:px-4 sm:py-3 ${
+                  className={`group relative max-w-[85%] rounded-2xl px-2.5 py-1.5 text-sm leading-6 shadow-sm sm:max-w-[75%] sm:px-3 sm:py-2 ${
                     item.role === "user"
                       ? "rounded-br-md bg-slate-700 text-white"
                       : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
@@ -282,14 +281,14 @@ const AskAI = () => {
                   </p>
 
                   {/* Copy button only for AI messages */}
-                  {(item.role === "assistant" || item.role === "user") && index !== 0 && (
+                  {(item.role === "assistant" || item.role === "user") && item.value && index !== 0 && (
 
                     <button
                       onClick={() =>
-                        handleCopy(item.content, index)
+                        handleCopy(item.value, index)
                       }
                       title="Copy response"
-                      className="mt-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                      className="mt-0 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                     >
 
                       {copiedIndex === index ? (
@@ -381,7 +380,7 @@ const AskAI = () => {
                         rounded-xl
                         border border-slate-200
                         bg-white
-                        px-4 py-3
+                        px-3 py-2
                         text-left text-sm text-slate-700
                         shadow-sm
                         transition-all
@@ -434,7 +433,7 @@ const AskAI = () => {
       {/* Input Area */}
       <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-3 sm:px-6 sm:py-4">
 
-        <div className="mx-auto w-full max-w-5xl">
+        <div className="mx-auto w-full max-w-7xl">
 
           <div
             className="
@@ -478,8 +477,8 @@ const AskAI = () => {
                   : "Ask for a saved key..."
               }
               className="
-                max-h-28
-                min-h-[44px]
+                max-h-25
+                min-h-[41px]
                 flex-1
                 resize-none
                 bg-transparent

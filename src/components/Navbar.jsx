@@ -14,7 +14,7 @@ const Navbar = ({ setActiveKeyValue, setActiveImage, setActivePdf,activeTab,setA
             setActivePdf(false);
             setActiveTab("keyValue");
           }}
-          className={`px-4 py-2 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
+          className={`px-3 py-1.5 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
             ${activeTab === "keyValue"
               ? "bg-white text-slate-800 shadow-inner scale-105"
               : "bg-slate-700 hover:bg-slate-600"
@@ -31,7 +31,7 @@ const Navbar = ({ setActiveKeyValue, setActiveImage, setActivePdf,activeTab,setA
             setActivePdf(false);
             setActiveTab("image");
           }}
-          className={`px-4 py-2 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
+          className={`px-3 py-1.5 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
             ${activeTab === "image"
               ? "bg-white text-slate-800 shadow-inner scale-105"
               : "bg-slate-700 hover:bg-slate-600"
@@ -48,7 +48,7 @@ const Navbar = ({ setActiveKeyValue, setActiveImage, setActivePdf,activeTab,setA
             setActivePdf(true);
             setActiveTab("pdf");
           }}
-          className={`px-4 py-2 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
+          className={`px-3 py-1.5 rounded-lg font-bold transition-all duration-200 cursor-pointer text-sm
             ${activeTab === "pdf"
               ? "bg-white text-slate-800 shadow-inner scale-105"
               : "bg-slate-700 hover:bg-slate-600"
