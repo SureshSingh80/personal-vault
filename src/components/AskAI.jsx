@@ -526,7 +526,7 @@ const AskAI = () => {
           </div>
 
           <p className="mt-1.5 hidden text-center text-xs text-slate-400 sm:block">
-            Ask AI searches only your saved key-value vault data.
+            Ask AI searches can be mistaken for a key-value pair. If you don't get the expected result, try rephrasing your question or checking your vault for the exact key.
           </p>
 
         </div>

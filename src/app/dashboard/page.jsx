@@ -96,7 +96,7 @@ const page = () => {
                 className="bg-white p-8 rounded-xl shadow-lg text-center max-w-md"
               >
                 <ShieldCheck className="w-7 h-7 text-center text-slate-700 mx-auto" />
-               <h2 className="text-3xl font-bold text-slate-700">
+               <h2 className="text-2xl font-bold text-slate-700">
                
                   Welcome {userCredentials?.username}
                 </h2>
