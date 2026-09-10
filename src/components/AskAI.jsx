@@ -5,6 +5,9 @@ import {
   Bot,
   Check,
   Copy,
+  Download,
+  FileText,
+  ImageIcon,
   KeyRound,
   Loader2,
   Send,
@@ -79,9 +82,40 @@ const AskAI = () => {
   const suggestions = [
     "What is my Email-ID password?",
     "Show github password",
-    "Tell me my database URL",
-    "What is my API key?",
+    "Show my hospital image",
+    "Show smart meter photo",
   ];
+
+    const handleFileDownload = async (fileUrl, fileName) => {
+      try {
+        const response = await fetch(fileUrl);
+
+        if (!response.ok) {
+          throw new Error("Failed to download file");
+        }
+
+        const blob = await response.blob();
+
+        const blobUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = blobUrl;
+        link.download = fileName || "vault-file";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(blobUrl);
+      } catch (error) {
+        console.error("Download failed:", error);
+
+        toast.error("Unable to download file");
+      }
+    };
 
   // ----------------------------------------
   // Copy AI Response
@@ -122,35 +156,151 @@ const AskAI = () => {
     // Immediately clear input
     // ----------------------------------------
 
-    setMessage("");
+        setMessage("");
 
-    // Add user message immediately
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "user",
-        content: currentMessage,
-      },
-    ]);
+        // Add user message immediately
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "user",
+            content: currentMessage,
+          },
+        ]);
 
-    // Start loading
-    setIsLoading(true);
+        // Start loading
+        setIsLoading(true);
 
-    try {
-      const res = await askAI(
-        currentMessage,
-      );
+        try {
+          const res = await askAI(
+            currentMessage,
+          );
 
+  
       if (res.success) {
+
+      // ----------------------------------------
+      // KEY-VALUE FOUND
+      // ----------------------------------------
+
+      if (res.data.type === "KEY_FOUND") {
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
+            type: "KEY_FOUND",
+
             key: res.data.key,
             value: res.data.response,
+
             content: `Key: ${res.data.key}\nValue: ${res.data.response}`,
           },
         ]);
+
+        return;
+      }
+
+
+      // ----------------------------------------
+      // IMAGE FOUND
+      // ----------------------------------------
+
+      if (res.data.type === "IMAGE_FOUND") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            type: "IMAGE_FOUND",
+
+            description: res.data.image.description,
+            imageUrl: res.data.image.imageUrl,
+
+            content: `Image found: ${res.data.image.description}`,
+          },
+        ]);
+
+        return;
+      }
+
+
+      // ----------------------------------------
+      // PDF FOUND
+      // ----------------------------------------
+
+      if (res.data.type === "PDF_FOUND") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            type: "PDF_FOUND",
+
+            title: res.data.pdf.title,
+            pdfUrl: res.data.pdf.pdfUrl,
+
+            content: `PDF found: ${res.data.pdf.title}`,
+          },
+        ]);
+
+        return;
+      }
+
+
+      // ----------------------------------------
+      // IMAGE NOT FOUND
+      // ----------------------------------------
+
+      if (res.data.type === "IMAGE_NOT_FOUND") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            type: "IMAGE_NOT_FOUND",
+            content:
+              res.data.message ||
+              "No matching image found.",
+          },
+        ]);
+
+        return;
+      }
+
+
+      // ----------------------------------------
+      // PDF NOT FOUND
+      // ----------------------------------------
+
+      if (res.data.type === "PDF_NOT_FOUND") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            type: "PDF_NOT_FOUND",
+            content:
+              res.data.message ||
+              "No matching PDF found.",
+          },
+        ]);
+
+        return;
+      }
+
+
+      // ----------------------------------------
+      // NORMAL / KEY NOT FOUND / AI RESPONSE
+      // ----------------------------------------
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          type: res.data.type || "AI_RESPONSE",
+
+          content:
+            res.data.message ||
+            res.data.response ||
+            "No matching data found.",
+        },
+      ]);
+   
       } else {
         setMessages((prev) => [
           ...prev,
@@ -197,7 +347,7 @@ const AskAI = () => {
             </h1>
 
             <p className="truncate text-xs text-slate-300 sm:text-sm">
-              Find your saved key-value data instantly
+              Find your saved key-value , Images and PDF data instantly
             </p>
 
           </div>
@@ -212,31 +362,6 @@ const AskAI = () => {
         </div>
 
       </header>
-
-      {/* Info Banner */}
-      <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6 sm:py-3">
-
-        <div className="mx-auto flex max-w-5xl items-start gap-2.5">
-
-          <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-slate-700 sm:h-5 sm:w-5" />
-
-          <p className="text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
-
-            Ask AI can search only your
-
-            <span className="font-semibold text-slate-800">
-              {" "}
-              saved key-value data.
-            </span>
-
-            {" "}
-            Images and PDFs are not searched here.
-
-          </p>
-
-        </div>
-
-      </div>
 
       {/* Chat Area */}
       <main className="flex-1 overflow-y-auto bg-slate-100">
@@ -268,27 +393,257 @@ const AskAI = () => {
                 )}
 
                 {/* Message */}
-                <div
-                  className={`group relative max-w-[85%] rounded-2xl px-2.5 py-1.5 text-sm leading-6 shadow-sm sm:max-w-[75%] sm:px-3 sm:py-2 ${
-                    item.role === "user"
-                      ? "rounded-br-md bg-slate-700 text-white"
-                      : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
-                  }`}
-                >
+            <div
+                className={`group relative max-w-[85%] rounded-2xl px-2.5 py-1.5 text-sm leading-6 shadow-sm sm:max-w-[75%] sm:px-3 sm:py-2 ${
+                  item.role === "user"
+                    ? "rounded-br-md bg-slate-700 text-white"
+                    : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
+                }`}
+              >
+
+                {/* ===================================== */}
+                {/* IMAGE RESPONSE */}
+                {/* ===================================== */}
+
+                {item.type === "IMAGE_FOUND" ? (
+
+                  <div className="w-full min-w-[220px] max-w-sm">
+
+                    <div className="mb-2 flex items-center gap-2">
+
+                      <ImageIcon className="h-4 w-4 text-slate-600" />
+
+                      <p className="font-semibold text-slate-800">
+                        {item.description}
+                      </p>
+
+                    </div>
+
+
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+
+                      <img
+                        src={item.imageUrl}
+                        alt={item.description}
+                        className="
+                          max-h-80
+                          w-full
+                          cursor-pointer
+                          object-contain
+                        "
+                      />
+
+                    </div>
+
+
+                    <button
+                      onClick={() =>
+                        handleFileDownload(
+                          item.imageUrl,
+                          item.description
+                        )
+                      }
+                      className="
+                        mt-2
+                        flex
+                        w-full
+                        items-center
+                        justify-center
+                        gap-2
+                        rounded-lg
+                        bg-slate-700
+                        px-3
+                        py-2
+                        text-xs
+                        font-medium
+                        text-white
+                        transition
+                        hover:bg-slate-600
+                      "
+                    >
+
+                      <Download className="h-4 w-4" />
+
+                      Download Image
+
+                    </button>
+
+                  </div>
+
+
+                ) : item.type === "PDF_FOUND" ? (
+
+                  /* ===================================== */
+                  /* PDF RESPONSE */
+                  /* ===================================== */
+
+                  <div className="w-full min-w-[220px] max-w-sm">
+
+                    <div className="mb-2 flex items-center gap-2">
+
+                      <FileText className="h-5 w-5 text-slate-600" />
+
+                      <p className="font-semibold text-slate-800">
+                        {item.title}
+                      </p>
+
+                    </div>
+
+
+                    <div
+                      className="
+                        flex
+                        items-center
+                        gap-3
+                        rounded-xl
+                        border
+                        border-slate-200
+                        bg-slate-50
+                        p-4
+                      "
+                    >
+
+                      <div
+                        className="
+                          flex
+                          h-12
+                          w-12
+                          shrink-0
+                          items-center
+                          justify-center
+                          rounded-lg
+                          bg-white
+                          shadow-sm
+                        "
+                      >
+
+                        <FileText className="h-7 w-7 text-slate-700" />
+
+                      </div>
+
+
+                      <div className="min-w-0">
+
+                        <p className="truncate font-medium text-slate-800">
+                          {item.title}
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                          PDF Document
+                        </p>
+
+                      </div>
+
+                    </div>
+
+
+                    <div className="mt-2 flex gap-2">
+
+                      {/* OPEN PDF */}
+
+                      <a
+                        href={item.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="
+                          flex
+                          flex-1
+                          items-center
+                          justify-center
+                          rounded-lg
+                          border
+                          border-slate-300
+                          px-3
+                          py-2
+                          text-xs
+                          font-medium
+                          text-slate-700
+                          transition
+                          hover:bg-slate-100
+                        "
+                      >
+                        Open PDF
+                      </a>
+
+
+                      {/* DOWNLOAD PDF */}
+
+                      <button
+                        onClick={() =>
+                          handleFileDownload(
+                            item.pdfUrl,
+                            `${item.title}.pdf`
+                          )
+                        }
+                        className="
+                          flex
+                          flex-1
+                          items-center
+                          justify-center
+                          gap-2
+                          rounded-lg
+                          bg-slate-700
+                          px-3
+                          py-2
+                          text-xs
+                          font-medium
+                          text-white
+                          transition
+                          hover:bg-slate-600
+                        "
+                      >
+
+                        <Download className="h-4 w-4" />
+
+                        Download
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+
+                ) : (
+
+                  /* ===================================== */
+                  /* NORMAL TEXT RESPONSE */
+                  /* ===================================== */
 
                   <p className="break-words whitespace-pre-wrap">
                     {item.content}
                   </p>
 
-                  {/* Copy button only for AI messages */}
-                  {(item.role === "assistant" || item.role === "user") && item.value && index !== 0 && (
+                )}
+
+
+                {/* ===================================== */}
+                {/* COPY ONLY KEY-VALUE */}
+                {/* ===================================== */}
+
+                {item.role === "assistant" &&
+                  item.type === "KEY_FOUND" &&
+                  item.value && (
 
                     <button
                       onClick={() =>
                         handleCopy(item.value, index)
                       }
-                      title="Copy response"
-                      className="mt-0 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                      title="Copy value"
+                      className="
+                        mt-1
+                        flex
+                        items-center
+                        gap-1.5
+                        rounded-md
+                        px-2
+                        py-1
+                        text-xs
+                        text-slate-500
+                        transition
+                        hover:bg-slate-100
+                        hover:text-slate-800
+                      "
                     >
 
                       {copiedIndex === index ? (
@@ -299,15 +654,15 @@ const AskAI = () => {
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          Copy
+                          Copy value
                         </>
                       )}
 
                     </button>
 
-                  )}
+                )}
 
-                </div>
+              </div>
 
                 {/* User Icon */}
                 {item.role === "user" && (
@@ -473,7 +828,7 @@ const AskAI = () => {
               rows={1}
               placeholder={
                 isLoading
-                  ? "Searching your vault..."
+                  ? "Searching your vault..."           
                   : "Ask for a saved key..."
               }
               className="
