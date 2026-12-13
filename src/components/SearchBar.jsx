@@ -1,12 +1,18 @@
 "use client";
-import { createNewUser } from "@/utils/createNewUser";
-import { searchKeyValue } from "@/utils/searchKeyValue";
-import { useUser } from "@clerk/nextjs";
-import { Trash } from "lucide-react";
+
 import React, { useEffect, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import DeleteAllPopUp from "./DeleteAllPopUp";
+import {
+  Search,
+  SlidersHorizontal,
+  ChevronDown,
+  Trash2,
+  X,
+} from "lucide-react";
+
+import { toast } from "react-toastify";
+import { searchKeyValue } from "@/utils/searchKeyValue";
 import { fetchFilteredData } from "@/utils/fetchFilteredData";
+import DeleteAllPopUp from "./DeleteAllPopUp";
 
 const SearchBar = ({
   setKeyValue,
@@ -15,52 +21,78 @@ const SearchBar = ({
   setDeleteAllPopUp,
   error,
   setError,
-  setLoading
+  setLoading,
 }) => {
-  // const [userCredentials, setUserCredentials] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] =
+    useState("");
+
   const [filter, setFilter] = useState("");
 
+  // Existing debounce functionality
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
     }, 1000);
+
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
+  // Existing search functionality
   useEffect(() => {
     const handleSearch = async () => {
       setLoading(true);
-      const res = await searchKeyValue(userCredentials, debouncedSearchTerm);
-      console.log("res= ", res);
 
-      if (res.success) {
-        if (res.data?.searchedItem?.length > 0)
-          setKeyValue(res.data.searchedItem);
-        else setKeyValue([]);
-      } else {
-        toast.error(res.error);
+      try {
+        const res = await searchKeyValue(
+          userCredentials,
+          debouncedSearchTerm
+        );
+
+        if (res.success) {
+          if (res.data?.searchedItem?.length > 0) {
+            setKeyValue(res.data.searchedItem);
+          } else {
+            setKeyValue([]);
+          }
+        } else {
+          toast.error(res.error);
+        }
+      } catch (error) {
+        toast.error("Unable to search secrets.");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
+
     userCredentials._id && handleSearch();
   }, [debouncedSearchTerm]);
 
+  // Existing filter functionality
   useEffect(() => {
     const handleFilter = async () => {
       setLoading(true);
-      const res = await fetchFilteredData(userCredentials, filter);
-      console.log("res from filter= ", res);
-      if (res.success) {
-        if (res.data?.data?.length > 0) 
-          setKeyValue(res.data.data);
-        else 
-          setKeyValue([]);
-      } else {
-        toast.error(res.error + "from filter");
+
+      try {
+        const res = await fetchFilteredData(
+          userCredentials,
+          filter
+        );
+
+        if (res.success) {
+          if (res.data?.data?.length > 0) {
+            setKeyValue(res.data.data);
+          } else {
+            setKeyValue([]);
+          }
+        } else {
+          toast.error(res.error + " from filter");
+        }
+      } catch (error) {
+        toast.error("Unable to filter secrets.");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     userCredentials._id && handleFilter();
@@ -70,70 +102,158 @@ const SearchBar = ({
     <>
       <div
         className="
-          fixed left-5 right-5 z-50 mt-18
-          bg-white shadow-sm p-4
-          flex flex-col sm:flex-row sm:items-center sm:justify-between
-          gap-3 sm:gap-4
+          w-full rounded-2xl
+          border border-[#234047]
+          bg-[#10282E] p-3 sm:p-4
         "
       >
-        {/* Search Input */}
-        <div className="w-full sm:w-auto">
-          <input
-            className="
-            w-full sm:w-auto
-            border-2 border-gray-300 rounded-md
-            px-2 py-1
-            focus:outline-none focus:border-blue-500
-            text-gray-500
+        <div
+          className="
+            flex flex-col gap-3
+            xl:flex-row xl:items-center
           "
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Type for Search..."
-          />
-        </div>
+        >
+          {/* Search input */}
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="
+                pointer-events-none absolute
+                left-3.5 top-1/2 h-5 w-5
+                -translate-y-1/2
+                text-[#94B8BC]
+              "
+            />
 
-        {/* Filter Dropdown */}
-        <div className="w-full sm:w-auto">
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="
-            w-full sm:w-auto
-            border-2 border-gray-300 rounded-md
-            px-4 py-2
-            focus:outline-none focus:border-blue-500
-            text-gray-500
-          "
-          >
-            <option value="" disabled>
-              Filter By
-            </option>
-            <option value="latest">Latest Created</option>
-            <option value="oldest">Oldest Created</option>
-            <option value="random">Random</option>
-          </select>
-        </div>
+            <input
+              type="text"
+              aria-label="Search secrets"
+              value={searchTerm}
+              onChange={(e) =>
+                setSearchTerm(e.target.value)
+              }
+              placeholder="Search your secrets..."
+              className="
+                h-12 w-full rounded-xl
+                border border-[#234047]
+                bg-[#07191E] pl-11 pr-11
+                text-sm text-[#F0FDFA]
+                outline-none transition-all
+                placeholder:text-[#94B8BC]/70
+                focus:border-[#2DD4BF]/60
+                focus:ring-2
+                focus:ring-[#2DD4BF]/10
+              "
+            />
 
-        {/* Delete All Button */}
-        <div className="w-full sm:w-auto flex justify-end sm:justify-center">
-          <button
-            onClick={() => setDeleteAllPopUp(true)}
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                aria-label="Clear search"
+                className="
+                  absolute right-3 top-1/2
+                  -translate-y-1/2
+                  cursor-pointer rounded-md p-1
+                  text-[#94B8BC]
+                  hover:bg-[#17343B]
+                  hover:text-[#F0FDFA]
+                "
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Filter and delete controls */}
+          <div
             className="
-              w-full sm:w-auto
-              px-4 py-2
-              bg-slate-700 text-white font-bold
-              rounded-lg
-              hover:bg-slate-600
-              active:bg-slate-800 active:scale-95
-              transition-all duration-150
-              text-xs md:text-sm
-              flex items-center justify-center
+              grid grid-cols-1 gap-3
+              min-[420px]:grid-cols-2
+              xl:flex xl:items-center
             "
           >
-            <Trash className="w-[14px] h-[14px] md:w-[18px] md:h-[18px] mr-2" />
-            Delete All
-          </button>
+            {/* Filter */}
+            <div className="relative min-w-0">
+              <SlidersHorizontal
+                className="
+                  pointer-events-none absolute
+                  left-3.5 top-1/2 h-4 w-4
+                  -translate-y-1/2
+                  text-[#94B8BC]
+                "
+              />
+
+              <select
+                aria-label="Filter secrets"
+                value={filter}
+                onChange={(e) =>
+                  setFilter(e.target.value)
+                }
+                className="
+                  h-12 w-full cursor-pointer
+                  appearance-none rounded-xl
+                  border border-[#234047]
+                  bg-[#07191E] pl-10 pr-10
+                  text-sm text-[#F0FDFA]
+                  outline-none transition-colors
+                  [color-scheme:dark]
+                  hover:border-[#507D80]
+                  focus:border-[#2DD4BF]
+                  xl:w-[200px]
+                "
+              >
+                <option value="" disabled>
+                  Filter by
+                </option>
+
+                <option value="latest">
+                  Latest Created
+                </option>
+
+                <option value="oldest">
+                  Oldest Created
+                </option>
+
+                <option value="random">
+                  Random
+                </option>
+              </select>
+
+              <ChevronDown
+                className="
+                  pointer-events-none absolute
+                  right-3.5 top-1/2 h-4 w-4
+                  -translate-y-1/2
+                  text-[#94B8BC]
+                "
+              />
+            </div>
+
+            {/* Delete all */}
+            <button
+              type="button"
+              onClick={() => setDeleteAllPopUp(true)}
+              className="
+                flex h-12 w-full cursor-pointer
+                items-center justify-center gap-2
+                whitespace-nowrap rounded-xl
+                border border-[#F87171]/20
+                bg-[#F87171]/5 px-4
+                text-sm font-medium text-[#F87171]
+                transition-all duration-200
+                hover:border-[#F87171]/40
+                hover:bg-[#F87171]/10
+                active:scale-[0.98]
+                focus-visible:outline-2
+                focus-visible:outline-[#F87171]
+                xl:w-auto
+              "
+            >
+              <Trash2 className="h-4 w-4" />
+
+              Delete All
+            </button>
+          </div>
         </div>
       </div>
 

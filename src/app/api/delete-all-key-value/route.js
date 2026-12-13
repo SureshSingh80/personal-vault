@@ -12,7 +12,7 @@ export async function DELETE(request){
           return NextResponse.json({ message: "Missing required fields" }, { status: 404 });
         }
 
-        const deletedKeyValue =await KeyValue.deleteMany({userId:userId});
+        const deletedKeyValue = await KeyValue.deleteMany({userId:userId});
         if(!deletedKeyValue)
              return NextResponse.json({message:"Error in deleting key value"},{status:500});
 

@@ -1,12 +1,9 @@
 import axios from "axios";
 
-export async function createNewUser(user){
+export async function createNewUser(){
+    
     try {
-        const res = await axios.post("/api/create-user", {
-          clerkId: user.id,
-          username: user.fullName,
-          email: user.emailAddresses[0].emailAddress,
-        }); 
+        const res = await axios.post("/api/create-user"); 
         return {success:true,data:res.data};
     } catch (error) {
         // console.log("Error in creating or fetching user",error);

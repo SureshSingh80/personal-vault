@@ -1,62 +1,372 @@
+"use client";
+
 import React from "react";
 
-const NotFound = ({ type  }) => {
+import {
+  ImageIcon,
+  FileText,
+  Folder,
+  Upload,
+  Info,
+} from "lucide-react";
+
+import {
+  motion,
+  MotionConfig,
+} from "framer-motion";
+
+const NotFound = ({ type }) => {
   const isPdf = type === "pdf";
 
+  // Dynamic configuration
+  const MainIcon = isPdf ? FileText : ImageIcon;
+
+  const title = isPdf
+    ? "No PDF documents found"
+    : "No images found";
+
+  const description = isPdf
+    ? "Upload certificates, reports and important PDF documents to your personal vault."
+    : "Upload personal photos, identity documents and important images to your personal vault.";
+
+  const uploadLabel = isPdf
+    ? "Upload PDF"
+    : "Upload Image";
+
+  const supportedFormats = isPdf
+    ? ["PDF"]
+    : ["JPG", "JPEG", "PNG", "WEBP", "GIF"];
+
   return (
-    <div className="flex justify-center items-center w-full h-screen">
-      <div className="flex flex-col items-center justify-center text-center py-10 px-6 bg-slate-100 rounded-2xl shadow-md border border-slate-200">
-        <div className="mb-4 animate-bounce text-slate-500">
-          {isPdf ? (
-            // PDF Icon
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-12 h-12 mx-auto"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19.5 14.25v-5.25a2.25 2.25 0 00-2.25-2.25h-7.5m0 0l-3 3m3-3v3h3.75m6 11.25h-12a2.25 2.25 0 01-2.25-2.25v-7.5a2.25 2.25 0 012.25-2.25H9"
-              />
-            </svg>
-          ) : (
-            // Image Icon
-            <svg
-              className="w-12 h-12 mx-auto"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5l6-6 4.5 4.5L21 9m-2.25-4.5H5.25A2.25 2.25 0 003 6.75v10.5A2.25 2.25 0 005.25 19.5h13.5A2.25 2.25 0 0021 17.25V6.75A2.25 2.25 0 0018.75 4.5z"
-              />
-            </svg>
-          )}
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="
+          relative flex w-full min-w-0
+          flex-col items-center justify-center
+          overflow-hidden rounded-2xl
+          px-4 py-10 text-center
+          sm:px-8 sm:py-14
+          lg:py-16
+        "
+      >
+        {/* Subtle background glow */}
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute left-1/2 top-0
+            h-64 w-64
+            -translate-x-1/2
+            rounded-full
+            bg-[#2DD4BF]/5
+            blur-[80px]
+          "
+        />
+
+        {/* Dynamic vault illustration */}
+        <div
+          aria-hidden="true"
+          className="
+            relative mb-7
+            flex h-[160px] w-full
+            max-w-[220px]
+            items-center justify-center
+          "
+        >
+          {/* Outer decorative circle */}
+          <div
+            className="
+              absolute h-[150px] w-[150px]
+              rounded-full
+              bg-[#2DD4BF]/[0.025]
+            "
+          />
+
+          {/* Dashed orbit */}
+          <div
+            className="
+              absolute h-[120px] w-[120px]
+              rounded-full
+              border border-dashed
+              border-[#234047]
+            "
+          />
+
+          {/* Main dynamic icon */}
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{
+              duration: 0.4,
+              delay: 0.1,
+            }}
+            className="
+              relative z-10
+              flex h-[88px] w-[88px]
+              items-center justify-center
+              rounded-full
+              border border-[#2DD4BF]/20
+              bg-[#17343B]
+              shadow-xl shadow-[#2DD4BF]/5
+            "
+          >
+            <MainIcon
+              className="h-11 w-11 text-[#2DD4BF]"
+              strokeWidth={1.5}
+            />
+          </motion.div>
+
+          {/* Decorative folder icon */}
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: -10,
+              rotate: -20,
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              rotate: -12,
+            }}
+            transition={{
+              duration: 0.4,
+              delay: 0.2,
+            }}
+            className="
+              absolute left-3 top-7
+              flex h-10 w-10
+              items-center justify-center
+              rounded-xl
+              border border-[#234047]
+              bg-[#10282E]
+              shadow-lg shadow-black/10
+            "
+          >
+            <Folder
+              className="h-5 w-5 text-[#94B8BC]"
+              strokeWidth={1.7}
+            />
+          </motion.div>
+
+          {/* Decorative upload icon */}
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: 10,
+              rotate: 20,
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              rotate: 10,
+            }}
+            transition={{
+              duration: 0.4,
+              delay: 0.3,
+            }}
+            className="
+              absolute bottom-6 right-3
+              flex h-10 w-10
+              items-center justify-center
+              rounded-xl
+              border border-[#2DD4BF]/30
+              bg-[#10282E]
+              shadow-lg shadow-black/10
+            "
+          >
+            <Upload
+              className="h-5 w-5 text-[#2DD4BF]"
+              strokeWidth={1.7}
+            />
+          </motion.div>
+
+          {/* Decorative dots */}
+          <span
+            className="
+              absolute right-10 top-3
+              h-1.5 w-1.5 rounded-full
+              bg-[#2DD4BF]/60
+            "
+          />
+
+          <span
+            className="
+              absolute bottom-10 left-5
+              h-1 w-1 rounded-full
+              bg-[#2DD4BF]/40
+            "
+          />
+
+          <span
+            className="
+              absolute bottom-1 right-20
+              h-1 w-1 rounded-full
+              bg-[#94B8BC]/40
+            "
+          />
         </div>
 
-        <h2 className="text-2xl font-semibold text-slate-700 mb-2">
-          {isPdf ? "No PDF Found" : "No Image Found"}
-        </h2>
+        {/* Empty-state content */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.3,
+            delay: 0.15,
+          }}
+          className="
+            relative w-full max-w-md
+            space-y-3
+          "
+        >
+          <h2
+            className="
+              text-xl font-bold
+              tracking-tight
+              text-[#F0FDFA]
+              sm:text-2xl
+            "
+          >
+            {title}
+          </h2>
 
-        <p className="text-sm text-slate-500 mb-4">
-          You haven't added any {isPdf ? "PDF documents" : "images"} yet. Click{" "}
-          <span className="font-semibold text-slate-700">Upload</span> to get started.
-        </p>
+          <p
+            className="
+              mx-auto max-w-sm
+              text-sm leading-relaxed
+              text-[#94B8BC]
+              sm:text-[15px]
+            "
+          >
+            {description}
+          </p>
+        </motion.div>
 
-        <div className="text-xs text-slate-400 italic">
-          {isPdf
-            ? "Tip: You can upload PDFs up to 10MB."
-            : "Tip: Only 'jpg', 'jpeg', 'png', 'webp', 'gif' images are supported. Max File Size 10MB."}
-        </div>
-      </div>
-    </div>
+        {/* Upload instruction */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{
+            duration: 0.3,
+            delay: 0.25,
+          }}
+          className="
+            relative mt-5 flex
+            items-center justify-center
+            gap-2 text-sm
+          "
+        >
+          <Upload
+            aria-hidden="true"
+            className="
+              h-4 w-4 shrink-0
+              text-[#2DD4BF]
+            "
+          />
+
+          <p className="text-[#94B8BC]">
+            Use{" "}
+            <span
+              className="
+                font-semibold text-[#2DD4BF]
+              "
+            >
+              {uploadLabel}
+            </span>{" "}
+            to get started.
+          </p>
+        </motion.div>
+
+        {/* Supported file formats */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.3,
+            delay: 0.3,
+          }}
+          className="
+            relative mt-7
+            w-full max-w-sm
+            rounded-xl
+            border border-[#234047]
+            bg-[#07191E]/60
+            p-4 sm:p-5
+          "
+        >
+          {/* Formats heading */}
+          <div
+            className="
+              mb-3 flex items-center
+              justify-center gap-2
+            "
+          >
+            <Info
+              aria-hidden="true"
+              className="
+                h-3.5 w-3.5
+                text-[#94B8BC]
+              "
+            />
+
+            <p
+              className="
+                text-xs font-medium
+                text-[#94B8BC]
+              "
+            >
+              Supported file formats
+            </p>
+          </div>
+
+          {/* Dynamic format labels */}
+          <div
+            className="
+              flex flex-wrap
+              items-center justify-center
+              gap-2
+            "
+          >
+            {supportedFormats.map((format) => (
+              <span
+                key={format}
+                className="
+                  rounded-md
+                  border border-[#234047]
+                  bg-[#17343B]
+                  px-2.5 py-1
+                  text-[11px] font-semibold
+                  tracking-wide
+                  text-[#94B8BC]
+                "
+              >
+                {format}
+              </span>
+            ))}
+          </div>
+
+          {/* Maximum file size */}
+          <p
+            className="
+              mt-3 text-xs
+              text-[#94B8BC]
+            "
+          >
+            Maximum file size:{" "}
+            <span
+              className="
+                font-semibold text-[#F0FDFA]
+              "
+            >
+              10 MB
+            </span>
+          </p>
+        </motion.div>
+      </motion.div>
+    </MotionConfig>
   );
 };
 
