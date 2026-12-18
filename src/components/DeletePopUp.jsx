@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
 import { deleteKeyValue } from "@/utils/deleteKeyValue";
@@ -51,18 +51,23 @@ const DeletePopUp = ({
 
     try {
       const res = await deleteKeyValue(
-        userCredentials,
         keyValueToDelete,
         sheetDeleteState
       );
 
       if (res.success) {
+        toast.success("Secret deleted successfully.");
         setDeletePopUp(false);
       } else {
+        toast.error("Unable to delete your secret. Please try again."
+        );
         setError(res.error);
       }
     } catch (error) {
       setError(
+        "Unable to delete your secret. Please try again."
+      );
+      toast.error(
         "Unable to delete your secret. Please try again."
       );
     } finally {

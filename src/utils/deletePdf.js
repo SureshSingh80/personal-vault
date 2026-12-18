@@ -1,11 +1,11 @@
 import axios from "axios";
 
-export async function deletePdf(userCredentials,id,publicId){
+      export async function deletePdf(id){
      try {
-        const res = await axios.delete("/api/deletePdf", {data:{userId:userCredentials._id,_id:id,publicId}});
+        const res = await axios.delete("/api/deletePdf", {data:{_id:id}});
         return {success:true,data:res.data};
      } catch (error) {
         console.log("Error in deleting pdf: ",error);
-        return {success:false,error:error?.response?.data?.message};
+        return {success:false,error:error?.response?.data?.message || error?.message || "Error in Deleting pdf"};
      }
 }

@@ -1,12 +1,11 @@
 import axios from "axios";
 
-export async function editKeyValue(keyValueToEdit,sheetSaveState, userCredentials) {
+export async function editKeyValue(keyValueToEdit,sheetSaveState) {
   try {
-    const res = await axios.post("/api/editKeyValue", {
+    const res = await axios.patch("/api/editKeyValue", {
       newKey: keyValueToEdit.key,
       newValue: keyValueToEdit.value,
       sheetSaveState,
-      userCredentials,
       _id: keyValueToEdit._id,
     });
     return { success: true, data: res.data };

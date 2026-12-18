@@ -27,11 +27,10 @@ export async function POST() {
       .lean();
 
     if (existingUser) {
-      console.log("Existing user found:", existingUser);
       return NextResponse.json(
         {
           message: "User already exists",
-          user: existingUser,
+          user: existingUser
         },
         { status: 200 }
       );

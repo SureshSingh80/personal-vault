@@ -1,11 +1,11 @@
 import axios from "axios";
 
-export async function addImage(url,userCredentials){
+export async function addImage(url){
     try {
-        const res = await axios.post('/api/addImage', { url,userId: userCredentials._id });
+        const res = await axios.post('/api/addImage', { url});
         return {success:true,data:res.data};
     } catch (error) {
         console.log("Error in adding image : ",error);    
-        return {success:false,error:error?.response?.data?.message};
+        return {success:false,error:error?.response?.data?.message || "Error in adding image"};
     }
 }

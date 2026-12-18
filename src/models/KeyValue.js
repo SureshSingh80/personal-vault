@@ -19,6 +19,11 @@ const keyValueSchema = new Schema({
         default:Date.now
      }
 });
+// Compound index for user-specific queries and sorting
+keyValueSchema.index({
+  userId: 1,
+  createdAt: -1,
+});
 
 const KeyValue = models.KeyValue || model("KeyValue",keyValueSchema);
 export default KeyValue;

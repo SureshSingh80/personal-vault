@@ -21,7 +21,7 @@ import {
 } from "framer-motion";
 
 import { format } from "date-fns";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import DeletePopUp from "@/components/DeletePopUp";
 import EditPopUp from "@/components/EditPopUp";
@@ -150,6 +150,9 @@ const KeyValueSkeleton = () => {
   );
 };
 
+
+
+
 const KeyValue = ({
   keyValue,
   setKeyValue,
@@ -189,9 +192,7 @@ const KeyValue = ({
       setLoading(true);
 
       try {
-        const res = await fetchKeyValueWithUserId(
-          userCredentials._id
-        );
+        const res = await fetchKeyValueWithUserId();
 
         if (res.success) {
           if (res?.data?.data) {

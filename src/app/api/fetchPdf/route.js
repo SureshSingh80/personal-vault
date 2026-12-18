@@ -1,32 +1,108 @@
 import { dbConnect } from "@/lib/dbConnect";
-
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import CryptoJS from "crypto-js";
 import Pdf from "@/models/Pdf";
+import Users from "@/models/Users";
 
-export async function GET(request){
+
+export async function GET() {
+
     try {
-        await dbConnect();
-        const {searchParams} = new URL(request.url);
-        const userId = searchParams.get('userId');
-        // console.log("userId= ",userId);
-        // validation
-        if(!userId){
-            return NextResponse.json({message:"userId is required"},{status:400});
+
+        // 1. Verify authenticated user
+        const { userId } = await auth();
+
+        if (!userId) {
+            return NextResponse.json(
+                { message: "Unauthorized" },
+                { status: 401 }
+            );
         }
 
-        const pdf = await Pdf.find({userId});
-        // console.log("pdf= ",pdf);
-        if(pdf && pdf.length > 0){
-            pdf.forEach(item => {
-                const bytes = CryptoJS.AES.decrypt(item.pdfUrl, process.env.ENCRYPTION_KEY);
-                item.pdfUrl = bytes.toString(CryptoJS.enc.Utf8);
-            })
-            return NextResponse.json({data:pdf},{status:200});
+
+        // 2. Validate encryption key
+        const encryptionKey = process.env.ENCRYPTION_KEY;
+
+        if (!encryptionKey) {
+            return NextResponse.json(
+                { message: "Server configuration error" },
+                { status: 500 }
+            );
         }
-        return NextResponse.json({message:"No pdf found"},{status:200});
+
+
+        // 3. Connect to MongoDB
+        await dbConnect();
+
+
+        // 4. Find authenticated user's workspace
+        const user = await Users.findOne({
+            clerkId: userId
+        })
+            .select("_id")
+            .lean();
+
+        if (!user) {
+            return NextResponse.json(
+                { message: "User workspace not found" },
+                { status: 404 }
+            );
+        }
+
+
+        // 5. Fetch authenticated user's PDFs
+        const pdfs = await Pdf.find({
+            userId: user._id
+        })
+            .select("_id pdfUrl title createdAt")
+            .sort({ createdAt: -1 })
+            .lean();
+
+
+        // 6. Decrypt PDF URLs
+        const decryptedPdfs = pdfs.map((item) => {
+
+            const decryptedUrl = CryptoJS.AES.decrypt(
+                item.pdfUrl,
+                encryptionKey
+            ).toString(CryptoJS.enc.Utf8);
+
+            if (!decryptedUrl) {
+                throw new Error("PDF decryption failed");
+            }
+
+            return {
+                ...item,
+                pdfUrl: decryptedUrl
+            };
+        });
+
+
+        // 7. Return response
+        return NextResponse.json(
+            {
+                data: decryptedPdfs
+            },
+            {
+                status: 200,
+                headers: {
+                    "Cache-Control": "private, no-store"
+                }
+            }
+        );
+
     } catch (error) {
-        console.log("Error in fetching pdf in API: ",error);
-        return NextResponse.json({message:"Error in fetching pdf in API"},{status:500});
+
+        console.error(
+            "Error in fetching PDFs:",
+            error?.name,
+            error?.code
+        );
+
+        return NextResponse.json(
+            { message: "Unable to fetch PDFs" },
+            { status: 500 }
+        );
     }
 }

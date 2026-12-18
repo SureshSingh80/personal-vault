@@ -13,7 +13,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { editKeyValue } from "@/utils/editKeyValue";
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
@@ -62,16 +62,23 @@ const EditPopUp = ({
       const res = await editKeyValue(
         keyValueToEdit,
         sheetSaveState,
-        userCredentials
+
       );
 
       if (res.success) {
         setEditPopUp(false);
         setShowValue(false);
+        toast.success("Secret updated successfully!");
       } else {
+        toast.error(
+          "Unable to update your secret. Please try again."
+        );
         setError(res.error);
       }
     } catch (error) {
+      toast.error(
+        "Unable to update your secret. Please try again."
+      );
       setError(
         "Unable to update your secret. Please try again."
       );

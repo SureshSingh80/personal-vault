@@ -18,7 +18,7 @@ import UploadBtn from "./Upload";
 import { searchImage } from "@/utils/searchImage";
 import { fetchFilteredImage } from "@/utils/fetchFilteredImage";
 
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 export const ImageToolBar = ({
   setUrl,
@@ -61,7 +61,6 @@ export const ImageToolBar = ({
 
       try {
         const res = await searchImage(
-          userCredentials,
           debouncedSearchTerm
         );
 
@@ -92,7 +91,6 @@ export const ImageToolBar = ({
 
       try {
         const res = await fetchFilteredImage(
-          userCredentials,
           filter
         );
 

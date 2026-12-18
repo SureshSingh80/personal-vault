@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { CldUploadButton } from "next-cloudinary";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 const UploadBtn = ({ setUrl, type }) => {
 

@@ -13,7 +13,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { addKeyValue } from "@/utils/addKeyValue";
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
@@ -64,7 +65,7 @@ const AddKeyValuePopUp = ({
         key,
         value,
         sheetSaveState,
-        userCredentials
+     
       );
 
       if (res.success) {
@@ -73,11 +74,16 @@ const AddKeyValuePopUp = ({
         setKey("");
         setValue("");
         setShowValue(false);
+        toast.success("Secret saved successfully!");
       } else {
         setError(res.error);
+        toast.error("Unable to save your secret. Please try again.");
       }
     } catch (error) {
       setError(
+        "Unable to save your secret. Please try again."
+      );
+      toast.error(
         "Unable to save your secret. Please try again."
       );
     } finally {
@@ -89,9 +95,7 @@ const AddKeyValuePopUp = ({
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await fetchKeyValueWithUserId(
-          userCredentials._id
-        );
+        const res = await fetchKeyValueWithUserId();
 
         if (res.success) {
           setKeyValue(res.data.data);

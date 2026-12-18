@@ -20,8 +20,7 @@ import {
   motion,
   MotionConfig,
 } from "framer-motion";
-
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { addImage } from "@/utils/addImage";
 import { fetchImageWithUserId } from "@/utils/fetchImageWithUserId";
@@ -227,12 +226,14 @@ const Image = ({
 
       try {
         const res = await addImage(
-          url,
-          userCredentials
+          url
         );
 
         if (!res.success) {
-          toast.error(res.error);
+          toast.error("Unable to upload image.");
+        }
+        else{
+          toast.success(res?.data?.message);
         }
       } catch (error) {
         toast.error("Unable to upload image.");
@@ -252,7 +253,6 @@ const Image = ({
 
       try {
         const res = await fetchImageWithUserId(
-          userCredentials._id
         );
 
         if (res.success) {
@@ -287,9 +287,11 @@ const Image = ({
       const response = await fetch(url);
 
       if (!response.ok) {
+        toast.error("Failed to download image.");
         throw new Error(
           "Network response was not ok"
         );
+        
       }
 
       const blob = await response.blob();
@@ -323,16 +325,10 @@ const Image = ({
     setLoading(id);
 
     try {
-      const parts = imageUrl.split("/");
-
-      const fileWithExt = parts.pop();
-
-      const publicId = fileWithExt.split(".")[0];
+      
 
       const res = await deleteImage(
-        userCredentials,
-        id,
-        publicId
+        id
       );
 
       if (res.success) {
@@ -380,8 +376,7 @@ const Image = ({
 
     try {
       const res = await editImage(
-        userCredentials,
-        id,
+       id,
         description
       );
 
@@ -391,7 +386,7 @@ const Image = ({
         setEditMode(null);
         setDescription("");
       } else {
-        toast.error(res.error);
+        toast.error("Unable to update image description.");
       }
     } catch (error) {
       toast.error(

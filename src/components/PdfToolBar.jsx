@@ -15,7 +15,7 @@ import { motion, MotionConfig } from "framer-motion";
 
 import UploadBtn from "./Upload";
 
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { searchPdf } from "@/utils/searchPdf";
 import { fetchFilteredPdf } from "@/utils/fetchFilterPdf";
@@ -65,7 +65,6 @@ export const PdfToolBar = ({
 
       try {
         const res = await searchPdf(
-          userCredentials,
           debouncedSearchTerm
         );
 
@@ -97,7 +96,6 @@ export const PdfToolBar = ({
 
       try {
         const res = await fetchFilteredPdf(
-          userCredentials,
           filter
         );
 

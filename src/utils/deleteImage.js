@@ -1,11 +1,27 @@
 import axios from "axios";
 
-export async function deleteImage(userCredentials,id,publicId){
-     try {
-        const res = await axios.delete("/api/deleteImage", {data:{userId:userCredentials._id,_id:id,publicId}});
-        return {success:true,data:res.data};
-     } catch (error) {
-        console.log("Error in deleting image: ",error);
-        return {success:false,error:error?.response?.data?.message};
-     }
+export async function deleteImage(id) {
+  try {
+
+    const res = await axios.delete("/api/deleteImage", {
+      data: {
+        _id: id
+      }
+    });
+
+    return {
+      success: true,
+      data: res.data
+    };
+
+  } catch (error) {
+
+    return {
+      success: false,
+      error:
+        error?.response?.data?.message ||
+        "Unable to delete your image"
+    };
+
+  }
 }

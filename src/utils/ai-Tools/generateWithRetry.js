@@ -65,7 +65,7 @@ export async function generateWithRetry(
   retries = 1
 ) {
   for (let attempt = 0; attempt < retries; attempt++) {
-    console.time(`Gemini-${attempt + 1}`);
+
 
     try {
       const response = await ai.models.generateContent({
@@ -315,16 +315,14 @@ export async function generateWithRetry(
         },
       });
 
-      console.timeEnd(`Gemini-${attempt + 1}`);
+   
 
       return response;
 
     } catch (error) {
-      console.timeEnd(`Gemini-${attempt + 1}`);
+     
 
-      console.log("Gemini status:", error?.status);
-      console.log("Gemini error:", error?.message);
-      console.log("Gemini cause:", error?.cause?.code);
+     
 
       throw error;
     }

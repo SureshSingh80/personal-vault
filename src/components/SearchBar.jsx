@@ -45,7 +45,6 @@ const SearchBar = ({
 
       try {
         const res = await searchKeyValue(
-          userCredentials,
           debouncedSearchTerm
         );
 
@@ -74,8 +73,7 @@ const SearchBar = ({
       setLoading(true);
 
       try {
-        const res = await fetchFilteredData(
-          userCredentials,
+        const res = await fetchFilteredData(          
           filter
         );
 

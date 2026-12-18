@@ -18,6 +18,10 @@ const pdfSchema = new Schema({
         default:Date.now
     }
 });
+pdfSchema.index({
+    userId: 1,
+    createdAt: -1
+});
 
 const Pdf = models.Pdf || model("Pdf",pdfSchema);
 export default Pdf;

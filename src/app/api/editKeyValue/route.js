@@ -1,62 +1,221 @@
 import { dbConnect } from "@/lib/dbConnect";
 import KeyValue from "@/models/KeyValue";
+import Users from "@/models/Users";
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import CryptoJS from "crypto-js";
 import axios from "axios";
 import mongoose from "mongoose";
-export async function POST(request){
 
-    const session = await mongoose.startSession();
+export async function PATCH(request) {
+  try {
+
+    // 1. Server-side authentication
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json(
+        { message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // 2. Parse request body
+    let body;
+
     try {
-        await dbConnect();
-        const {newKey,newValue,sheetSaveState,userCredentials,_id} = await request.json();
-        console.log("newkey= ",newKey," newValue= ",newValue," userCredentials= ",userCredentials,"_id=",_id," sheetSaveState= ",sheetSaveState);
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid JSON body" },
+        { status: 400 }
+      );
+    }
 
-        // Validate fields
-        if (!userCredentials?._id || !_id || !newKey || !newValue) {
-          return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+    const {
+      newKey,
+      newValue,
+      sheetSaveState,
+      _id
+    } = body || {};
+
+    // 3. Validate secret ID
+    if (
+      typeof _id !== "string" ||
+      !mongoose.isObjectIdOrHexString(_id)
+    ) {
+      return NextResponse.json(
+        { message: "Invalid secret ID" },
+        { status: 400 }
+      );
+    }
+
+    // 4. Validate key and value
+    if (
+      typeof newKey !== "string" ||
+      typeof newValue !== "string" ||
+      !newKey.trim() ||
+      !newValue.trim()
+    ) {
+      return NextResponse.json(
+        { message: "Valid key and value are required" },
+        { status: 400 }
+      );
+    }
+
+    // 5. Validate input length
+    if (
+      newKey.trim().length > 200 ||
+      newValue.length > 10000
+    ) {
+      return NextResponse.json(
+        { message: "Key or value exceeds allowed length" },
+        { status: 400 }
+      );
+    }
+
+    // 6. Validate sheetSaveState
+    if (typeof sheetSaveState !== "boolean") {
+      return NextResponse.json(
+        { message: "SheetSaveState must be true or false" },
+        { status: 400 }
+      );
+    }
+
+    // 7. Verify encryption configuration
+    const encryptionKey = process.env.ENCRYPTION_KEY;
+
+    if (!encryptionKey) {
+      console.error("Encryption configuration is missing");
+
+      return NextResponse.json(
+        { message: "Server configuration error" },
+        { status: 500 }
+      );
+    }
+
+    await dbConnect();
+
+    // 8. Find authenticated MongoDB user
+    const user = await Users.findOne({
+      clerkId: userId
+    })
+      .select("_id")
+      .lean();
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "User workspace not found" },
+        { status: 404 }
+      );
+    }
+
+    // 9. Encrypt updated value
+    const encryptedValue = CryptoJS.AES.encrypt(
+      newValue,
+      encryptionKey
+    ).toString();
+
+    if (!encryptedValue) {
+      return NextResponse.json(
+        { message: "Unable to encrypt secret" },
+        { status: 500 }
+      );
+    }
+
+    // 10. Update with ownership verification
+    const keyValue = await KeyValue.findOneAndUpdate(
+      {
+        _id,
+        userId: user._id
+      },
+      {
+        $set: {
+          key: newKey.trim(),
+          value: encryptedValue
+        }
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    )
+      .select("_id key value createdAt")
+      .lean();
+
+    if (!keyValue) {
+      return NextResponse.json(
+        { message: "Secret not found" },
+        { status: 404 }
+      );
+    }
+
+    // 11. Optional Google Sheets synchronization
+    let sheetSynced = null;
+
+    if (sheetSaveState) {
+      try {
+
+        if (!process.env.N8N_WEBHOOK_URL) {
+          throw new Error("Webhook configuration missing");
         }
 
-        session.startTransaction();
+        await axios.post(
+          process.env.N8N_WEBHOOK_URL,
+          {
+            action: "edit",
+            key: newKey.trim(),
+            value: newValue,
+            createdAt: new Date().toISOString()
+          },
+          {
+            timeout: 5000
+          }
+        );
 
-        // encrypt value before saving in database using crypto-js
-        const encryptedValue = CryptoJS.AES.encrypt(newValue, process.env.ENCRYPTION_KEY).toString();
-        // console.log("encryptedValue= ",encryptedValue);
+        sheetSynced = true;
 
-        if(!encryptedValue)
-            return NextResponse.json({message:"Error in encrypting value"},{status:500});
+      } catch (error) {
 
-        // edit based on userID and key
-        const keyValue = await KeyValue.findOneAndUpdate({userId:userCredentials._id,_id:_id},{key:newKey,value:encryptedValue},{new:true,session});
+        sheetSynced = false;
 
-        if(!keyValue)
-            return NextResponse.json({message:"Error in updating key value"},{status:500});
+        console.warn(
+          "Google Sheets synchronization failed:",
+          error?.code || "SYNC_FAILED"
+        );
 
-            // N8N action
-            if(sheetSaveState !== false && sheetSaveState !== true) 
-                return NextResponse.json({message:"SheetSaveState should be true or false"},{status:400});
-
-            if(sheetSaveState === true){
-                 try {
-                     const res = await axios.post(`${process.env.N8N_WEBHOOK_URL}`,
-                    {action:"edit",key:newKey,value:newValue,createdAt:new Date.now().toString()},
-                    );
-                    console.log("✅ Edit in Sheet successfully");
-                 } catch (error) {
-                      console.warn("⚠️ Failed to Connect with n8n:", error.message);
-                 }
-             
-            }
-        await session.commitTransaction();
-        return NextResponse.json({data:keyValue},{status:200});
-    
-    } catch (error) {
-         // ❌ Rollback on error
-        await session.abortTransaction();
-
-        console.log("Error in adding key value in API: ",error);
-        return NextResponse.json({message:"Error in adding key value in API"},{status:500});
-    }finally{
-        session.endSession();
+      }
     }
+
+    // 12. Return response
+    return NextResponse.json(
+      {
+        data: keyValue,
+        sheetSynced,
+        message: sheetSynced === false
+          ? "Secret updated, but Google Sheets sync failed"
+          : "Secret updated successfully"
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "private, no-store"
+        }
+      }
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Error in updating key-value:",
+      error?.name,
+      error?.code
+    );
+
+    return NextResponse.json(
+      { message: "Unable to update your secret" },
+      { status: 500 }
+    );
+
+  }
 }

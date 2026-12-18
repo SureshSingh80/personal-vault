@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { motion, MotionConfig } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { addPdf } from "@/utils/addPdf";
 import { fetchPdfWithUserId } from "@/utils/fetchPdfWithUserId";
@@ -265,14 +265,13 @@ const Pdf = ({
 
       try {
         const res = await addPdf(
-          url,
-          userCredentials
+          url
         );
 
         if (res.success) {
           toast.success(res?.data?.message);
         } else {
-          toast.error(res.error);
+          toast.error("Unable to upload PDF.");
         }
       } catch (error) {
         toast.error("Unable to upload PDF.");
@@ -292,7 +291,7 @@ const Pdf = ({
 
       try {
         const res = await fetchPdfWithUserId(
-          userCredentials._id
+          
         );
 
         if (res.success) {
@@ -342,6 +341,7 @@ const Pdf = ({
       const response = await fetch(url);
 
       if (!response.ok) {
+        toast.error("Failed to download PDF.");
         throw new Error(
           "Network response was not ok"
         );
@@ -379,22 +379,15 @@ const Pdf = ({
 
 
   // Existing PDF deletion functionality
-  const handleDelete = async (id, pdfUrl) => {
+  const handleDelete = async (id,) => {
     if (isBusy) return;
 
     setLoading(id);
 
     try {
-      const parts = pdfUrl.split("/");
-
-      const fileWithExt = parts.pop();
-
-      const publicId = fileWithExt.split(".")[0];
-
+  
       const res = await deletePdf(
-        userCredentials,
-        id,
-        publicId
+        id
       );
 
       if (res.success) {
@@ -402,7 +395,7 @@ const Pdf = ({
 
         setPdfToDelete(null);
       } else {
-        toast.error(res.error);
+        toast.error("Unable to delete PDF.");
       }
     } catch (error) {
       toast.error("Unable to delete PDF.");
@@ -439,7 +432,6 @@ const Pdf = ({
 
     try {
       const res = await editPdf(
-        userCredentials,
         id,
         title
       );
@@ -450,7 +442,7 @@ const Pdf = ({
         setEditMode(null);
         setDraftTitle("");
       } else {
-        toast.error(res.error);
+        toast.error("Unable to update PDF title.");
       }
     } catch (error) {
       toast.error("Unable to update PDF title.");

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { useUser } from "@clerk/nextjs";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 
 import { deleteAllKeyValue } from "@/utils/deleteAllKeyValue";
 import { fetchKeyValueWithUserId } from "@/utils/fetchKeyValueWithUserId";
@@ -91,13 +91,17 @@ const DeleteAllPopUp = ({
       );
 
       if (res.success) {
+        toast.success("Deleted all secrets successfully.");
         setDeleteAllPopUp(false);
       } else {
+        toast.error("unable to delete your secrets.");
         setError(res.error);
       }
     } catch (error) {
       setError(
         "Unable to delete your secrets. Please try again."
+      );
+      toast.error("Unable to delete your secrets. Please try again."
       );
     } finally {
       setLoading(false);
@@ -109,9 +113,7 @@ const DeleteAllPopUp = ({
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await fetchKeyValueWithUserId(
-          userCredentials._id
-        );
+        const res = await fetchKeyValueWithUserId();
 
         if (res.success) {
           setKeyValue(res.data.data);

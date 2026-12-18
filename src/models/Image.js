@@ -19,6 +19,11 @@ const imageSchema = new Schema({
         default:Date.now
     }
 });
+// Compound index for user-specific queries and sorting
+imageSchema.index({
+  userId: 1,
+  createdAt: -1
+});
 
 const Image = models.Image || model("Image",imageSchema);
 export default Image;
