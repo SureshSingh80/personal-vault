@@ -125,16 +125,10 @@ const AddKeyValuePopUp = ({
     <Dialog
       open={addKeyValuePopUp}
       onOpenChange={(open) => {
-        if (!open) handleClose();
+        if (!open && !loading) handleClose();
       }}
     >
       <DialogContent
-        onEscapeKeyDown={(event) => {
-          if (loading) event.preventDefault();
-        }}
-        onPointerDownOutside={(event) => {
-          if (loading) event.preventDefault();
-        }}
         className="
           z-[100]
           max-h-[90dvh]

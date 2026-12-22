@@ -68,6 +68,7 @@ const Navbar = ({
   setActiveVideo,
   activeTab,
   setActiveTab,
+  setAIActive
 }) => {
   const router = useRouter();
 
@@ -87,15 +88,25 @@ const Navbar = ({
     setActivePdf(tab === "pdf");
     setActiveAudio(tab === "audio");
     setActiveVideo(tab === "video");
+  
+    setAIActive(false);
 
     setActiveTab(tab);
     setMobileMenuOpen(false);
   };
 
-  const handleAiNavigation = () => {
+  const handleAiNavigation = (tab) => {
+    setActiveKeyValue(false);
+    setActiveImage(false);
+    setActivePdf(false);
+    setActiveAudio(false);
+    setActiveVideo(false);
+
+    setAIActive(tab === "askAi");
+    setActiveTab(tab);
+
     setMobileMenuOpen(false);
-    router.push("/askAi/key-value");
-  };
+};
 
   const renderBrand = () => (
     <button
@@ -207,7 +218,7 @@ const Navbar = ({
 
       <motion.button
         type="button"
-        onClick={handleAiNavigation}
+        onClick={()=>handleAiNavigation("askAi")}
         whileTap={{ scale: 0.98 }}
         className="
           group flex w-full cursor-pointer
@@ -336,7 +347,7 @@ const Navbar = ({
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
           <button
             type="button"
-            onClick={handleAiNavigation}
+            onClick={()=>handleAiNavigation("askAi")}
             className="
               hidden cursor-pointer items-center
               gap-2 rounded-lg px-3 py-2

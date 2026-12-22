@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Audio from "@/components/Audio";
 import Video from "@/components/Video";
+import AskAI from "@/components/AskAI";
 
 const vaultSections = [
   {
@@ -149,6 +150,7 @@ const DashboardPage = () => {
   const [pdf, setPdf] = useState([]);
   const [audio, setAudio] = useState([]);
   const [video, setVideo] = useState([]);
+  const [aiActive, setAIActive] = useState(false);
 
   const [activeKeyValue, setActiveKeyValue] =
     useState(false);
@@ -608,6 +610,7 @@ const DashboardPage = () => {
           setActiveVideo={setActiveVideo}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          setAIActive={setAIActive}
         />
 
         {/* Main workspace */}
@@ -657,6 +660,8 @@ const DashboardPage = () => {
                     setVideo={setVideo}
                     userCredentials={userCredentials}
                   />
+                ) : aiActive ? (
+                  <AskAI />
                 ) : (
                   renderOverview()
                 )}

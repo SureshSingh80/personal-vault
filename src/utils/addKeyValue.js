@@ -3,7 +3,7 @@ import axios from "axios";
 export async function addKeyValue(key,value,sheetSaveState){
 
      try {
-        const res = await axios.post('/api/addkeyvalue', { key, value,sheetSaveState });
+        const res = await axios.post('/api/addkeyvalu', { key, value,sheetSaveState });
         return {success:true,data:res.data};
      } catch (error) {
         console.log("Error in adding key value : ",error);    

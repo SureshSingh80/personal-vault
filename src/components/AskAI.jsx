@@ -1173,15 +1173,17 @@ const AskAI = () => {
   // ========================================
 
   useEffect(() => {
-    if (messages.length > 0 || isLoading) {
+  if (messages.length > 0 || isLoading) {
+    requestAnimationFrame(() => {
       chatEndRef.current?.scrollIntoView({
         behavior: shouldReduceMotion
           ? "instant"
           : "smooth",
         block: "end",
       });
-    }
-  }, [messages, isLoading, shouldReduceMotion]);
+    });
+  }
+}, [messages, isLoading, shouldReduceMotion]);
 
 
   // ========================================
@@ -1550,33 +1552,6 @@ const AskAI = () => {
           "
         >
           <div className="flex min-w-0 items-center gap-3">
-
-            {/* Back to dashboard */}
-            <button
-              type="button"
-              title="Back to dashboard"
-              aria-label="Back to dashboard"
-              onClick={() =>
-                router.push("/dashboard")
-              }
-              className="
-                flex h-10 w-10 shrink-0
-                cursor-pointer
-                items-center justify-center
-                rounded-xl
-                border border-[#234047]
-                bg-[#10282E]
-                text-[#94B8BC]
-                transition-colors
-                hover:bg-[#17343B]
-                hover:text-[#2DD4BF]
-                focus-visible:outline-2
-                focus-visible:outline-[#2DD4BF]
-              "
-            >
-              <ArrowLeft className="h-[18px] w-[18px]" />
-            </button>
-
             <div
               className="
                 hidden h-11 w-11 shrink-0
@@ -1672,15 +1647,18 @@ const AskAI = () => {
         {/* CHAT AREA                         */}
         {/* ================================= */}
 
-        <main
-          className="
-            min-h-0 flex-1
-            overflow-y-auto
-            overscroll-contain
-            [scrollbar-color:#234047_transparent]
-            [scrollbar-width:thin]
-          "
-        >
+       <main
+        className="
+          relative
+          min-h-0 flex-1
+          overflow-x-hidden
+          overflow-y-auto
+          overscroll-y-auto
+          touch-pan-y
+          [scrollbar-color:#2DD4BF_#0B2026]
+          [scrollbar-width:thin]
+        "
+      >
           <div
             className="
               mx-auto flex min-h-full
