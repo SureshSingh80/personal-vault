@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -8,6 +9,8 @@ import {
   Folder,
   Upload,
   Info,
+  Music,
+  Video,
 } from "lucide-react";
 
 import {
@@ -16,26 +19,62 @@ import {
 } from "framer-motion";
 
 const NotFound = ({ type }) => {
-  const isPdf = type === "pdf";
 
   // Dynamic configuration
-  const MainIcon = isPdf ? FileText : ImageIcon;
+  const configurations = {
+    image: {
+      icon: ImageIcon,
+      title: "No images found",
+      description:
+        "Upload personal photos, identity documents and important images to your personal vault.",
+      uploadLabel: "Upload Image",
+      supportedFormats: ["JPG", "JPEG", "PNG", "WEBP", "GIF"],
+      maxFileSize: "10 MB",
+    },
 
-  const title = isPdf
-    ? "No PDF documents found"
-    : "No images found";
+    pdf: {
+      icon: FileText,
+      title: "No PDF documents found",
+      description:
+        "Upload certificates, reports and important PDF documents to your personal vault.",
+      uploadLabel: "Upload PDF",
+      supportedFormats: ["PDF"],
+      maxFileSize: "10 MB",
+    },
 
-  const description = isPdf
-    ? "Upload certificates, reports and important PDF documents to your personal vault."
-    : "Upload personal photos, identity documents and important images to your personal vault.";
+    audio: {
+      icon: Music,
+      title: "No audio files found",
+      description:
+        "Upload your important audio recordings, voice notes and music files to your personal vault.",
+      uploadLabel: "Upload Audio",
+      supportedFormats: ["MP3", "WAV", "OGG", "M4A", "AAC"],
+      maxFileSize: "10 MB",
+    },
 
-  const uploadLabel = isPdf
-    ? "Upload PDF"
-    : "Upload Image";
+    video: {
+      icon: Video,
+      title: "No video files found",
+      description:
+        "Upload your personal videos, memorable moments and important video recordings to your personal vault.",
+      uploadLabel: "Upload Video",
+      supportedFormats: ["MP4", "WEBM", "MOV", "AVI", "MKV"],
+      maxFileSize: "50 MB",
+    },
+  };
 
-  const supportedFormats = isPdf
-    ? ["PDF"]
-    : ["JPG", "JPEG", "PNG", "WEBP", "GIF"];
+  // Fallback configuration
+  const config = configurations[type] || configurations.image;
+
+  const MainIcon = config.icon;
+
+  const {
+    title,
+    description,
+    uploadLabel,
+    supportedFormats,
+    maxFileSize
+  } = config;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -361,7 +400,7 @@ const NotFound = ({ type }) => {
                 font-semibold text-[#F0FDFA]
               "
             >
-              10 MB
+              {maxFileSize}
             </span>
           </p>
         </motion.div>

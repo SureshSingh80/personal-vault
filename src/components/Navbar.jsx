@@ -1,14 +1,18 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+
 import {
   ShieldCheck,
   LayoutDashboard,
   KeyRound,
   Images,
   FileText,
+  Music,
+  Video,
   Sparkles,
   Menu,
   X,
@@ -16,6 +20,7 @@ import {
   LockKeyhole,
   ArrowUpRight,
 } from "lucide-react";
+
 import {
   motion,
   AnimatePresence,
@@ -43,16 +48,29 @@ const navigationItems = [
     label: "PDF Documents",
     icon: FileText,
   },
+  {
+    id: "audio",
+    label: "Audio Vault",
+    icon: Music,
+  },
+  {
+    id: "video",
+    label: "Video Vault",
+    icon: Video,
+  },
 ];
 
 const Navbar = ({
   setActiveKeyValue,
   setActiveImage,
   setActivePdf,
+  setActiveAudio,
+  setActiveVideo,
   activeTab,
   setActiveTab,
 }) => {
   const router = useRouter();
+
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
 
@@ -63,11 +81,13 @@ const Navbar = ({
       (item) => item.id === currentTab
     )?.label || "Overview";
 
-  // Existing tab selection functionality
   const handleNavigation = (tab) => {
     setActiveKeyValue(tab === "keyValue");
     setActiveImage(tab === "image");
     setActivePdf(tab === "pdf");
+    setActiveAudio(tab === "audio");
+    setActiveVideo(tab === "video");
+
     setActiveTab(tab);
     setMobileMenuOpen(false);
   };
@@ -91,17 +111,13 @@ const Navbar = ({
           bg-[#2DD4BF]/10
         "
       >
-        <ShieldCheck
-          className="h-6 w-6 text-[#2DD4BF]"
-        />
+        <ShieldCheck className="h-6 w-6 text-[#2DD4BF]" />
       </div>
 
       <div>
         <h1 className="text-xl font-bold tracking-tight text-[#F0FDFA]">
           Secret
-          <span className="text-[#2DD4BF]">
-            Docs
-          </span>
+          <span className="text-[#2DD4BF]">Docs</span>
         </h1>
 
         <p className="text-[11px] tracking-wide text-[#94B8BC]">
@@ -135,12 +151,8 @@ const Navbar = ({
             <motion.button
               type="button"
               key={item.id}
-              onClick={() =>
-                handleNavigation(item.id)
-              }
-              aria-current={
-                isActive ? "page" : undefined
-              }
+              onClick={() => handleNavigation(item.id)}
+              aria-current={isActive ? "page" : undefined}
               whileTap={{ scale: 0.98 }}
               className={`
                 relative flex w-full cursor-pointer
@@ -303,9 +315,7 @@ const Navbar = ({
 
             <span className="font-bold tracking-tight text-[#F0FDFA]">
               Secret
-              <span className="text-[#2DD4BF]">
-                Docs
-              </span>
+              <span className="text-[#2DD4BF]">Docs</span>
             </span>
           </div>
 
@@ -344,8 +354,7 @@ const Navbar = ({
           <UserButton
             appearance={{
               elements: {
-                avatarBox:
-                  "h-9 w-9 ring-2 ring-[#2DD4BF]/20",
+                avatarBox: "h-9 w-9 ring-2 ring-[#2DD4BF]/20",
               },
             }}
           />
@@ -397,9 +406,7 @@ const Navbar = ({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setMobileMenuOpen(false)
-                  }
+                  onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation"
                   className="
                     shrink-0 cursor-pointer rounded-lg

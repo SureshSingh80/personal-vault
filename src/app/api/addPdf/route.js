@@ -1,3 +1,4 @@
+
 import { dbConnect } from "@/lib/dbConnect";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
@@ -6,10 +7,8 @@ import Pdf from "@/models/Pdf";
 import Users from "@/models/Users";
 import cloudinary from "@/lib/cloudinary";
 
-
-// Extract publicId from Cloudinary PDF URL
+// Extract publicId and resourceType from Cloudinary PDF URL
 function extractPublicId(pdfUrl, cloudName) {
-
     const url = new URL(pdfUrl);
 
     if (
@@ -22,24 +21,26 @@ function extractPublicId(pdfUrl, cloudName) {
         return null;
     }
 
-    const prefix = `/${cloudName}/image/upload/`;
+    // Support both old image and new raw PDF URLs
+    const match = url.pathname.match(
+        new RegExp(
+            `^/${cloudName}/(image|raw)/upload/v\\d+/(.+)\\.pdf$`,
+            "i"
+        )
+    );
 
-    if (!url.pathname.startsWith(prefix)) {
+    if (!match) {
         return null;
     }
 
-    const assetPath = url.pathname.slice(prefix.length);
-
-    const match = assetPath.match(/^v\d+\/(.+)\.pdf$/i);
-
-    return match ? decodeURIComponent(match[1]) : null;
+    return {
+        resourceType: match[1].toLowerCase(),
+        publicId: decodeURIComponent(match[2])
+    };
 }
 
-
 export async function POST(request) {
-
     try {
-
         // 1. Verify authenticated user
         const { userId } = await auth();
 
@@ -49,7 +50,6 @@ export async function POST(request) {
                 { status: 401 }
             );
         }
-
 
         // 2. Parse request body
         let body;
@@ -65,7 +65,6 @@ export async function POST(request) {
 
         const { url } = body || {};
 
-
         // 3. Validate URL
         if (
             typeof url !== "string" ||
@@ -78,10 +77,10 @@ export async function POST(request) {
             );
         }
 
+        const trimmedUrl = url.trim();
 
         // 4. Validate environment variables
         const encryptionKey = process.env.ENCRYPTION_KEY;
-
         const cloudName =
             process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
@@ -92,35 +91,36 @@ export async function POST(request) {
             );
         }
 
-
-        // 5. Extract publicId
-        let publicId;
+        // 5. Extract publicId and resourceType
+        let extractedAsset;
 
         try {
-            publicId = extractPublicId(
-                url.trim(),
+            extractedAsset = extractPublicId(
+                trimmedUrl,
                 cloudName
             );
         } catch {
-            publicId = null;
+            extractedAsset = null;
         }
 
-        if (!publicId) {
+        if (!extractedAsset) {
             return NextResponse.json(
                 { message: "Invalid Cloudinary PDF URL" },
                 { status: 400 }
             );
         }
 
+        const { publicId, resourceType } = extractedAsset;
 
         // 6. Connect to MongoDB
         await dbConnect();
 
-
         // 7. Find authenticated user's workspace
         const user = await Users.findOne({
             clerkId: userId
-        }).select("_id").lean();
+        })
+            .select("_id")
+            .lean();
 
         if (!user) {
             return NextResponse.json(
@@ -129,22 +129,18 @@ export async function POST(request) {
             );
         }
 
-
         // 8. Verify Cloudinary asset existence
         let asset;
 
         try {
-
             asset = await cloudinary.api.resource(
                 publicId,
                 {
-                    resource_type: "image",
+                    resource_type: resourceType,
                     type: "upload"
                 }
             );
-
         } catch (error) {
-
             if (error?.http_code === 404) {
                 return NextResponse.json(
                     { message: "PDF asset not found" },
@@ -158,13 +154,12 @@ export async function POST(request) {
             );
         }
 
-
         // 9. Validate Cloudinary asset details
         if (
             asset.public_id !== publicId ||
-            asset.resource_type !== "image" ||
+            asset.resource_type !== resourceType ||
             asset.type !== "upload" ||
-            asset.secure_url !== url.trim() ||
+            asset.secure_url !== trimmedUrl ||
             asset.format?.toLowerCase() !== "pdf"
         ) {
             return NextResponse.json(
@@ -172,7 +167,6 @@ export async function POST(request) {
                 { status: 400 }
             );
         }
-
 
         // 10. Validate file size (maximum 10 MB)
         if (
@@ -186,20 +180,17 @@ export async function POST(request) {
             );
         }
 
-
         // 11. Encrypt verified PDF URL
         const encryptedUrl = CryptoJS.AES.encrypt(
             asset.secure_url,
             encryptionKey
         ).toString();
 
-
         // 12. Save PDF in authenticated user's workspace
         await Pdf.create({
             userId: user._id,
             pdfUrl: encryptedUrl
         });
-
 
         // 13. Return success response
         return NextResponse.json(
@@ -215,7 +206,6 @@ export async function POST(request) {
         );
 
     } catch (error) {
-
         console.error(
             "Error in adding PDF:",
             error?.name,

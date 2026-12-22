@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 
-import { toast } from "react-toastify";
+
 import { searchKeyValue } from "@/utils/searchKeyValue";
 import { fetchFilteredData } from "@/utils/fetchFilteredData";
 import DeleteAllPopUp from "./DeleteAllPopUp";

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig } from "framer-motion";
-import { toast, ToastContainer } from "react-toastify";
+
 
 import Navbar from "@/components/Navbar";
 import KeyValue from "@/components/KeyValue";
@@ -25,6 +25,8 @@ import {
   LayoutGrid,
   AlertCircle,
 } from "lucide-react";
+import Audio from "@/components/Audio";
+import Video from "@/components/Video";
 
 const vaultSections = [
   {
@@ -51,6 +53,22 @@ const vaultSections = [
     icon: FileText,
     action: "View documents",
   },
+  {
+    id: "audio",
+    title: "Audio Files",
+    description:
+      "Store your voice notes, music files and other audio recordings securely.",
+    icon: FileText,
+    action: "Listen to audio",
+  },
+  {
+    id: "video",
+    title: "Video Files", 
+    description:
+      "Store your videos, movies and other video recordings securely.",
+    icon: FileText,
+    action: "Watch videos",
+  }
 ];
 
 const Skeleton = ({ className = "" }) => (
@@ -129,6 +147,8 @@ const DashboardPage = () => {
   const [keyValue, setKeyValue] = useState([]);
   const [images, setImages] = useState([]);
   const [pdf, setPdf] = useState([]);
+  const [audio, setAudio] = useState([]);
+  const [video, setVideo] = useState([]);
 
   const [activeKeyValue, setActiveKeyValue] =
     useState(false);
@@ -137,6 +157,9 @@ const DashboardPage = () => {
 
   const [activeImage, setActiveImage] =
     useState(false);
+
+  const [activeAudio, setActiveAudio] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(false);
 
   const [activeTab, setActiveTab] =
     useState("overview");
@@ -194,6 +217,8 @@ const DashboardPage = () => {
     setActiveKeyValue(tab === "keyValue");
     setActiveImage(tab === "image");
     setActivePdf(tab === "pdf");
+    setActiveAudio(tab === "audio");
+    setActiveVideo(tab === "video");
     setActiveTab(tab);
   };
 
@@ -248,7 +273,7 @@ const DashboardPage = () => {
         >
           Everything important, organized in one
           private space. Manage your secrets,
-          images and documents with ease.
+          images, documents, audio and video files with ease.
         </p>
       </section>
 
@@ -320,7 +345,7 @@ const DashboardPage = () => {
             >
               No more searching through files manually.
               Ask Vault AI to find your saved information,
-              images or PDF documents using natural
+              images, audio or video files using natural
               language.
             </p>
 
@@ -573,15 +598,14 @@ const DashboardPage = () => {
           selection:bg-[#2DD4BF]/30
         "
       >
-        <ToastContainer
-          theme="dark"
-          position="top-right"
-        />
+        
 
         <Navbar
           setActiveKeyValue={setActiveKeyValue}
           setActiveImage={setActiveImage}
           setActivePdf={setActivePdf}
+          setActiveAudio={setActiveAudio}
+          setActiveVideo={setActiveVideo}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
         />
@@ -595,7 +619,7 @@ const DashboardPage = () => {
         >
           <div
             className={
-              activeKeyValue || activeImage || activePdf
+              activeKeyValue || activeImage || activePdf || activeAudio || activeVideo
                 ? "relative min-w-0"
                 : "px-4 py-7 sm:px-6 sm:py-9 lg:px-8 xl:px-10"
             }
@@ -619,6 +643,18 @@ const DashboardPage = () => {
                   <Pdf
                     pdf={pdf}
                     setPdf={setPdf}
+                    userCredentials={userCredentials}
+                  />
+                ) : activeAudio ? (
+                  <Audio
+                    audio={audio}
+                    setAudio={setAudio}
+                    userCredentials={userCredentials}
+                  />
+                ) : activeVideo ? (
+                  <Video
+                    video={video}
+                    setVideo={setVideo}
                     userCredentials={userCredentials}
                   />
                 ) : (
@@ -681,7 +717,7 @@ const DashboardPage = () => {
             ) : (
               <div
                 className={
-                  activeKeyValue || activeImage || activePdf
+                  activeKeyValue || activeImage || activePdf || activeAudio || activeVideo
                     ? "p-4 sm:p-8"
                     : ""
                 }

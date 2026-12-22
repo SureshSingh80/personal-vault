@@ -41,10 +41,7 @@ import { useRouter } from "next/navigation";
 import { askAI } from "@/utils/askAI";
 import { createNewUser } from "@/utils/createNewUser";
 
-import {
-  toast,
-  ToastContainer,
-} from "react-toastify";
+
 
 
 // ==========================================
@@ -1535,10 +1532,7 @@ const AskAI = () => {
           selection:bg-[#2DD4BF]/30
         "
       >
-        <ToastContainer
-          theme="dark"
-          position="top-right"
-        />
+        
 
 
         {/* ================================= */}

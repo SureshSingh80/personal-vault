@@ -319,7 +319,7 @@ const Image = ({
 
 
   // Existing image deletion functionality
-  const handleDelete = async (id, imageUrl) => {
+  const handleDelete = async (id) => {
     if (isBusy) return;
 
     setLoading(id);
@@ -1141,7 +1141,6 @@ const Image = ({
                   onClick={() =>
                     handleDelete(
                       imageToDelete._id,
-                      imageToDelete.imageUrl
                     )
                   }
                   className="

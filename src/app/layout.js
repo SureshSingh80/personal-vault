@@ -9,6 +9,7 @@ import {
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import VaultToaster from '@/components/VaultToaster';
+import ReactQueryProvider from '@/Providers/ReactQueryProvider';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,8 +34,9 @@ export default function RootLayout({ children }) {
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=content_copy" />
         </head>
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          
-          {children}
+          <ReactQueryProvider>
+           {children}
+          </ReactQueryProvider>
           <VaultToaster/>
         </body>
       </html>

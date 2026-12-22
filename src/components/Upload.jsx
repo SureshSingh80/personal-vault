@@ -1,39 +1,66 @@
+
 "use client";
 
 import React from "react";
-
 import {
   ImagePlus,
   FileUp,
+  Music2,
+  Video,
 } from "lucide-react";
 
 import { CldUploadButton } from "next-cloudinary";
 import { toast } from "sonner";
 
 const UploadBtn = ({ setUrl, type }) => {
+  const uploadConfig = {
+    image: {
+      label: "Upload Image",
+      icon: ImagePlus,
+      resourceType: "image",
+      formats: ["jpg", "jpeg", "png", "webp", "gif"],
+      maxFileSize: 10_000_000,
+    },
 
-  const isPdf = type === "pdf";
+    pdf: {
+      label: "Upload PDF",
+      icon: FileUp,
+      resourceType: "auto",
+      formats: ["pdf"],
+      maxFileSize: 10_000_000,
+    },
 
-  // Existing allowed file formats
-  const allowedFormats = isPdf
-    ? ["pdf"]
-    : ["jpg", "jpeg", "png", "webp", "gif"];
+    audio: {
+      label: "Upload Audio",
+      icon: Music2,
+      resourceType: "video",
+      formats: ["mp3", "wav", "aac", "ogg", "m4a"],
+      maxFileSize: 10_000_000,
+    },
 
-  // Dynamic icon and label
-  const UploadIcon = isPdf ? FileUp : ImagePlus;
+    video: {
+      label: "Upload Video",
+      icon: Video,
+      resourceType: "video",
+      formats: ["mp4", "webm", "mov", "avi", "mkv"],
+      maxFileSize: 50_000_000,
+    },
+  };
 
-  const buttonLabel = isPdf
-    ? "Upload PDF"
-    : "Upload Image";
+  const config = uploadConfig[type];
+
+  if (!config) {
+    return null;
+  }
+
+  const UploadIcon = config.icon;
 
   return (
     <div className="w-full min-w-0">
       <CldUploadButton
         uploadPreset="personal_vault"
-
-        aria-label={buttonLabel}
-        title={buttonLabel}
-
+        aria-label={config.label}
+        title={config.label}
         className="
           group relative
           flex h-12 w-full
@@ -61,14 +88,12 @@ const UploadBtn = ({ setUrl, type }) => {
           motion-reduce:transform-none
           motion-reduce:transition-none
         "
-
         options={{
-          resource_type: "auto",
-          clientAllowedFormats: allowedFormats,
+          resource_type: config.resourceType,
+          clientAllowedFormats: config.formats,
           multiple: false,
-          maxFileSize: 10_000_000,
+          maxFileSize: config.maxFileSize,
         }}
-
         onSuccess={(result) => {
           const url = result?.info?.secure_url;
 
@@ -79,7 +104,6 @@ const UploadBtn = ({ setUrl, type }) => {
 
           setUrl(url);
         }}
-
         onError={(error) => {
           toast.error(
             error?.status
@@ -88,7 +112,6 @@ const UploadBtn = ({ setUrl, type }) => {
           );
         }}
       >
-        {/* Subtle hover highlight */}
         <span
           aria-hidden="true"
           className="
@@ -105,7 +128,6 @@ const UploadBtn = ({ setUrl, type }) => {
           "
         />
 
-        {/* Button content */}
         <span
           className="
             relative z-10
@@ -126,7 +148,7 @@ const UploadBtn = ({ setUrl, type }) => {
             strokeWidth={2}
           />
 
-          <span>{buttonLabel}</span>
+          <span>{config.label}</span>
         </span>
       </CldUploadButton>
     </div>
