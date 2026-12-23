@@ -23,29 +23,38 @@ export async function GET(request) {
             );
         }
 
-        // 2. Retrieve search parameter
+        // 2. Retrieve search and filter parameters
         const { searchParams } = new URL(request.url);
 
-        const searchTerm = searchParams.get("search");
+        const searchItem = searchParams.get("searchItem") ?? "";
+        const filterData = searchParams.get("filterData") ?? "latest";
 
         // 3. Validate search input
-        if (searchTerm === null) {
-            return NextResponse.json(
-                { message: "Search parameter is required" },
-                { status: 400 }
-            );
-        }
-
-        if (searchTerm.length > 200) {
+        if (searchItem.length > 200) {
             return NextResponse.json(
                 { message: "Search input is too long" },
                 { status: 400 }
             );
         }
 
-        const trimmedSearchTerm = searchTerm.trim();
+        const trimmedSearchTerm = searchItem.trim();
 
-        // 4. Validate encryption key
+        // 4. Validate filter
+        const allowedFilters = [
+            "",
+            "latest",
+            "oldest",
+            "random"
+        ];
+
+        if (!allowedFilters.includes(filterData)) {
+            return NextResponse.json(
+                { message: "Invalid filter option" },
+                { status: 400 }
+            );
+        }
+
+        // 5. Validate encryption key
         const encryptionKey = process.env.ENCRYPTION_KEY;
 
         if (!encryptionKey) {
@@ -55,10 +64,10 @@ export async function GET(request) {
             );
         }
 
-        // 5. Connect to MongoDB
+        // 6. Connect to MongoDB
         await dbConnect();
 
-        // 6. Find authenticated user's workspace
+        // 7. Find authenticated user's workspace
         const user = await Users.findOne({
             clerkId: userId
         })
@@ -72,7 +81,7 @@ export async function GET(request) {
             );
         }
 
-        // 7. Prepare user-specific query
+        // 8. Prepare user-specific search query
         const query = {
             userId: user._id
         };
@@ -84,16 +93,47 @@ export async function GET(request) {
             };
         }
 
-        // 8. Fetch matching audio files
-        const searchedAudios = await Audio.find(query)
-            .select(
-                "_id audioUrl title format size duration createdAt"
-            )
-            .sort({ createdAt: -1 })
-            .lean();
+        // 9. Fetch searched and filtered audio files
+        let searchedAndFilteredAudios;
 
-        // 9. Decrypt audio URLs
-        const decryptedAudios = searchedAudios.map((item) => {
+        if (filterData === "random") {
+            searchedAndFilteredAudios = await Audio.aggregate([
+                {
+                    $match: query
+                },
+                {
+                    $sample: {
+                        size: 100000
+                    }
+                },
+                {
+                    $project: {
+                        _id: 1,
+                        audioUrl: 1,
+                        title: 1,
+                        format: 1,
+                        size: 1,
+                        duration: 1,
+                        createdAt: 1
+                    }
+                }
+            ]);
+        } else {
+            const sortOption =
+                filterData === "oldest"
+                    ? { createdAt: 1 }
+                    : { createdAt: -1 };
+
+            searchedAndFilteredAudios = await Audio.find(query)
+                .select(
+                    "_id audioUrl title format size duration createdAt"
+                )
+                .sort(sortOption)
+                .lean();
+        }
+
+        // 10. Decrypt audio URLs
+        const decryptedAudios = searchedAndFilteredAudios.map((item) => {
             const decryptedUrl = CryptoJS.AES.decrypt(
                 item.audioUrl,
                 encryptionKey
@@ -109,7 +149,7 @@ export async function GET(request) {
             };
         });
 
-        // 10. Return consistent response
+        // 11. Return consistent response
         return NextResponse.json(
             {
                 data: decryptedAudios
@@ -124,13 +164,13 @@ export async function GET(request) {
 
     } catch (error) {
         console.error(
-            "Failed to search audio:",
+            "Failed to fetch searched and filtered audio:",
             error?.name,
             error?.code
         );
 
         return NextResponse.json(
-            { message: "Failed to search audio" },
+            { message: "Unable to fetch audio files" },
             { status: 500 }
         );
     }

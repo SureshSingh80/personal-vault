@@ -18,8 +18,7 @@ import UploadBtn from "./Upload";
 
 import { toast } from "sonner";
 
-import { searchVideo } from "@/utils/searchVideo";
-import { fetchFilteredVideo } from "@/utils/fetchFilteredVideo";
+import { fetchSearchedAndFilteredVideo } from "@/utils/fetchSearchedAndFilteredVideo";
 
 export const VideoToolBar = ({
   setUrl,
@@ -51,81 +50,125 @@ export const VideoToolBar = ({
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  // Search videos
-  useEffect(() => {
-    let cancelled = false;
+  // // Search videos
+  // useEffect(() => {
+  //   let cancelled = false;
 
-    const handleSearch = async () => {
-      setLoading("fetchingVideo");
+  //   const handleSearch = async () => {
+  //     setLoading("fetchingVideo");
 
-      try {
-        const res = await searchVideo(debouncedSearchTerm);
+  //     try {
+  //       const res = await searchVideo(debouncedSearchTerm);
 
-        if (cancelled) return;
+  //       if (cancelled) return;
 
-        if (res.success) {
-          setVideo(res.data?.data || []);
-        } else {
-          toast.error(res.error || "Unable to search videos.");
-        }
-      } catch (error) {
-        if (!cancelled) {
-          toast.error("Unable to search video files.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading("fetchedVideo");
-        }
-      }
-    };
+  //       if (res.success) {
+  //         setVideo(res.data?.data || []);
+  //       } else {
+  //         toast.error(res.error || "Unable to search videos.");
+  //       }
+  //     } catch (error) {
+  //       if (!cancelled) {
+  //         toast.error("Unable to search video files.");
+  //       }
+  //     } finally {
+  //       if (!cancelled) {
+  //         setLoading("fetchedVideo");
+  //       }
+  //     }
+  //   };
 
-    if (userCredentials?._id) {
-      handleSearch();
-    }
+  //   if (userCredentials?._id) {
+  //     handleSearch();
+  //   }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedSearchTerm, userCredentials?._id]);
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [debouncedSearchTerm, userCredentials?._id]);
 
-  // Filter videos
-  useEffect(() => {
-    let cancelled = false;
+  // // Filter videos
+  // useEffect(() => {
+  //   let cancelled = false;
 
-    const handleFilter = async () => {
-      setLoading("fetchingVideo");
+  //   const handleFilter = async () => {
+  //     setLoading("fetchingVideo");
 
-      try {
-        const res = await fetchFilteredVideo(filter);
+  //     try {
+  //       const res = await fetchFilteredVideo(filter);
 
-        if (cancelled) return;
+  //       if (cancelled) return;
 
-        if (res.success) {
-          setVideo(res.data?.data || []);
-        } else {
-          toast.error(res.error || "Unable to filter videos.");
-        }
-      } catch (error) {
-        if (!cancelled) {
-          toast.error("Unable to filter video files.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading("fetchedVideo");
-        }
+  //       if (res.success) {
+  //         setVideo(res.data?.data || []);
+  //       } else {
+  //         toast.error(res.error || "Unable to filter videos.");
+  //       }
+  //     } catch (error) {
+  //       if (!cancelled) {
+  //         toast.error("Unable to filter video files.");
+  //       }
+  //     } finally {
+  //       if (!cancelled) {
+  //         setLoading("fetchedVideo");
+  //       }
         
 
+  //     }
+  //   };
+
+  //   if (userCredentials?._id) {
+  //     handleFilter();
+  //   }
+
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [filter, userCredentials?._id]);
+
+  // Combined search and filter videos
+useEffect(() => {
+  if (!userCredentials?._id) return;
+
+  let cancelled = false;
+
+  const handleSearchAndFilter = async () => {
+    setLoading("fetchingVideo");
+
+    try {
+      const res = await fetchSearchedAndFilteredVideo(
+        debouncedSearchTerm,
+        filter
+      );
+
+
+      if (!res.success) {
+        throw new Error(res.error || "Unable to fetch video files.");
       }
-    };
 
-    if (userCredentials?._id) {
-      handleFilter();
+      if (!cancelled) {
+        setVideo(res.data?.data || []);
+      }
+
+    } catch (error) {
+      if (!cancelled) {
+        toast.error(error.message || "Unable to fetch video files.");
+      }
+
+    } finally {
+      if (!cancelled) {
+        setLoading("fetchedVideo");
+      }
     }
+  };
 
-    return () => {
-      cancelled = true;
-    };
-  }, [filter, userCredentials?._id]);
+  handleSearchAndFilter();
+
+  return () => {
+    cancelled = true;
+  };
+
+}, [debouncedSearchTerm, filter, userCredentials?._id]);
 
   return (
     <MotionConfig reducedMotion="user">

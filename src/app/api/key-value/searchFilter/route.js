@@ -1,3 +1,4 @@
+
 import { dbConnect } from "@/lib/dbConnect";
 import KeyValue from "@/models/KeyValue";
 import Users from "@/models/Users";
@@ -5,9 +6,13 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import CryptoJS from "crypto-js";
 
+// Escape special regex characters
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(request) {
   try {
-
     // 1. Verify authenticated user
     const { userId } = await auth();
 
@@ -18,12 +23,23 @@ export async function GET(request) {
       );
     }
 
-    // 2. Extract filter parameter
+    // 2. Extract search and filter parameters
     const { searchParams } = new URL(request.url);
 
-    const filter = searchParams.get("filter") || "";
+    const searchItem = searchParams.get("searchItem") ?? "";
+    const filterData = searchParams.get("filterData") ?? "";
 
-    // 3. Validate allowed filters
+    // 3. Validate search input
+    if (searchItem.length > 200) {
+      return NextResponse.json(
+        { message: "Search input exceeds allowed length" },
+        { status: 400 }
+      );
+    }
+
+    const trimmedSearchItem = searchItem.trim();
+
+    // 4. Validate allowed filters
     const allowedFilters = [
       "",
       "latest",
@@ -31,18 +47,17 @@ export async function GET(request) {
       "random"
     ];
 
-    if (!allowedFilters.includes(filter)) {
+    if (!allowedFilters.includes(filterData)) {
       return NextResponse.json(
         { message: "Invalid filter option" },
         { status: 400 }
       );
     }
 
-    // 4. Verify encryption configuration
+    // 5. Verify encryption configuration
     const encryptionKey = process.env.ENCRYPTION_KEY;
 
     if (!encryptionKey) {
-
       console.error("Encryption configuration is missing");
 
       return NextResponse.json(
@@ -51,10 +66,10 @@ export async function GET(request) {
       );
     }
 
-    // 5. Connect to database
+    // 6. Connect to database
     await dbConnect();
 
-    // 6. Retrieve authenticated MongoDB user
+    // 7. Retrieve authenticated MongoDB user
     const user = await Users.findOne({
       clerkId: userId
     })
@@ -68,39 +83,55 @@ export async function GET(request) {
       );
     }
 
-    // 7. Prepare sorting option
-    const sortOption =
-      filter === "oldest"
-        ? { createdAt: 1 }
-        : { createdAt: -1 };
-
-    // 8. Fetch only authenticated user's secrets
-    const filteredData = await KeyValue.find({
+    // 8. Prepare user-specific search query
+    const query = {
       userId: user._id
-    })
-      .select("_id key value createdAt")
-      .sort(filter === "random" ? {} : sortOption)
-      .lean();
+    };
 
-    // 9. Randomize using Fisher-Yates algorithm
-    if (filter === "random") {
+    if (trimmedSearchItem) {
+      query.key = {
+        $regex: escapeRegex(trimmedSearchItem),
+        $options: "i"
+      };
+    }
 
-      for (let i = filteredData.length - 1; i > 0; i--) {
+    // 9. Fetch searched and filtered secrets
+    let searchedAndFilteredData;
 
-        const j = Math.floor(Math.random() * (i + 1));
+    if (filterData === "random") {
+      searchedAndFilteredData = await KeyValue.aggregate([
+        {
+          $match: query
+        },
+        {
+          $sample: {
+            size: 100000
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            key: 1,
+            value: 1,
+            createdAt: 1
+          }
+        }
+      ]);
 
-        [filteredData[i], filteredData[j]] = [
-          filteredData[j],
-          filteredData[i]
-        ];
+    } else {
+      const sortOption =
+        filterData === "oldest"
+          ? { createdAt: 1 }
+          : { createdAt: -1 };
 
-      }
-
+      searchedAndFilteredData = await KeyValue.find(query)
+        .select("_id key value createdAt")
+        .sort(sortOption)
+        .lean();
     }
 
     // 10. Decrypt secret values
-    const decryptedData = filteredData.map((item) => {
-
+    const decryptedData = searchedAndFilteredData.map((item) => {
       const bytes = CryptoJS.AES.decrypt(
         item.value,
         encryptionKey
@@ -118,7 +149,6 @@ export async function GET(request) {
         ...item,
         value: decryptedValue
       };
-
     });
 
     // 11. Return consistent response
@@ -135,17 +165,15 @@ export async function GET(request) {
     );
 
   } catch (error) {
-
     console.error(
-      "Error in filtering key-value:",
+      "Error fetching searched and filtered key-value data:",
       error?.name,
       error?.code
     );
 
     return NextResponse.json(
-      { message: "Unable to filter your secrets" },
+      { message: "Unable to fetch your secrets" },
       { status: 500 }
     );
-
   }
 }

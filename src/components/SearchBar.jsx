@@ -9,10 +9,8 @@ import {
   X,
 } from "lucide-react";
 
-
-import { searchKeyValue } from "@/utils/searchKeyValue";
-import { fetchFilteredData } from "@/utils/fetchFilteredData";
 import DeleteAllPopUp from "./DeleteAllPopUp";
+import { fetchSearchedAndFilteredKeyValue } from "@/utils/fetchSearchedAndFilteredKeyValue";
 
 const SearchBar = ({
   setKeyValue,
@@ -38,64 +36,106 @@ const SearchBar = ({
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  // Existing search functionality
-  useEffect(() => {
-    const handleSearch = async () => {
-      setLoading(true);
+  // // Existing search functionality
+  // useEffect(() => {
+  //   const handleSearch = async () => {
+  //     setLoading(true);
 
-      try {
-        const res = await searchKeyValue(
-          debouncedSearchTerm
-        );
+  //     try {
+  //       const res = await searchKeyValue(
+  //         debouncedSearchTerm
+  //       );
 
-        if (res.success) {
-          if (res.data?.searchedItem?.length > 0) {
-            setKeyValue(res.data.searchedItem);
-          } else {
-            setKeyValue([]);
-          }
-        } else {
-          toast.error(res.error);
-        }
-      } catch (error) {
-        toast.error("Unable to search secrets.");
-      } finally {
+  //       if (res.success) {
+  //         if (res.data?.searchedItem?.length > 0) {
+  //           setKeyValue(res.data.searchedItem);
+  //         } else {
+  //           setKeyValue([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error);
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to search secrets.");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   userCredentials._id && handleSearch();
+  // }, [debouncedSearchTerm]);
+
+  // // Existing filter functionality
+  // useEffect(() => {
+  //   const handleFilter = async () => {
+  //     setLoading(true);
+
+  //     try {
+  //       const res = await fetchFilteredData(          
+  //         filter
+  //       );
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setKeyValue(res.data.data);
+  //         } else {
+  //           setKeyValue([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error + " from filter");
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to filter secrets.");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   userCredentials._id && handleFilter();
+  // }, [filter]);
+
+  // Combined search and filter functionality
+useEffect(() => {
+  if (!userCredentials?._id) return;
+
+  let cancelled = false;
+
+  const handleSearchAndFilter = async () => {
+    setLoading(true);
+
+    try {
+      const res = await fetchSearchedAndFilteredKeyValue(
+        debouncedSearchTerm,
+        filter
+      );
+
+      if (!res.success) {
+        throw new Error(res.error || "Unable to fetch PDF documents.");
+      }
+
+      if (!cancelled) {
+        setKeyValue(res.data?.data || []);
+      }
+
+    } catch (error) {
+      if (!cancelled) {
+        toast.error( error.message || "Unable to fetch secrets.");
+      }
+
+    } finally {
+      if (!cancelled) {
         setLoading(false);
       }
-    };
+    }
+  };
 
-    userCredentials._id && handleSearch();
-  }, [debouncedSearchTerm]);
+  handleSearchAndFilter();
 
-  // Existing filter functionality
-  useEffect(() => {
-    const handleFilter = async () => {
-      setLoading(true);
+  return () => {
+    cancelled = true;
+  };
 
-      try {
-        const res = await fetchFilteredData(          
-          filter
-        );
-
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setKeyValue(res.data.data);
-          } else {
-            setKeyValue([]);
-          }
-        } else {
-          toast.error(res.error + " from filter");
-        }
-      } catch (error) {
-        toast.error("Unable to filter secrets.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    userCredentials._id && handleFilter();
-  }, [filter]);
-
+}, [debouncedSearchTerm, filter, userCredentials?._id]);
   return (
     <>
       <div

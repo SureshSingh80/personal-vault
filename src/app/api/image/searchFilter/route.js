@@ -1,3 +1,4 @@
+
 import { dbConnect } from "@/lib/dbConnect";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
@@ -5,11 +6,13 @@ import CryptoJS from "crypto-js";
 import Image from "@/models/Image";
 import Users from "@/models/Users";
 
+// Prevent regex injection
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export async function GET(request) {
-
     try {
-
         // 1. Verify authenticated user
         const { userId } = await auth();
 
@@ -20,14 +23,23 @@ export async function GET(request) {
             );
         }
 
-
-        // 2. Retrieve filter parameter
+        // 2. Retrieve search and filter parameters
         const { searchParams } = new URL(request.url);
 
+        const searchItem = searchParams.get("searchItem") ?? "";
         const filter = searchParams.get("filterData") ?? "";
 
+        // 3. Validate search input
+        if (searchItem.length > 200) {
+            return NextResponse.json(
+                { message: "Search input is too long" },
+                { status: 400 }
+            );
+        }
 
-        // 3. Validate filter
+        const trimmedSearchItem = searchItem.trim();
+
+        // 4. Validate filter
         const allowedFilters = [
             "",
             "latest",
@@ -42,8 +54,7 @@ export async function GET(request) {
             );
         }
 
-
-        // 4. Validate encryption key
+        // 5. Validate encryption key
         const encryptionKey = process.env.ENCRYPTION_KEY;
 
         if (!encryptionKey) {
@@ -53,12 +64,10 @@ export async function GET(request) {
             );
         }
 
-
-        // 5. Connect to MongoDB
+        // 6. Connect to MongoDB
         await dbConnect();
 
-
-        // 6. Find authenticated user's workspace
+        // 7. Find authenticated user's workspace
         const user = await Users.findOne({
             clerkId: userId
         }).select("_id").lean();
@@ -70,46 +79,55 @@ export async function GET(request) {
             );
         }
 
-
-        // 7. Prepare sorting option
-        let sortOption = { createdAt: -1 };
-
-        if (filter === "oldest") {
-            sortOption = { createdAt: 1 };
-        }
-
-        if (filter === "random") {
-            sortOption = {};
-        }
-
-
-        // 8. Fetch authenticated user's images
-        const filteredData = await Image.find({
+        // 8. Prepare user-specific query
+        const query = {
             userId: user._id
-        })
-        .select("_id imageUrl description createdAt")
-        .sort(sortOption)
-        .lean();
+        };
 
-
-        // 9. Fisher-Yates shuffle for random filter
-        if (filter === "random") {
-
-            for (let i = filteredData.length - 1; i > 0; i--) {
-
-                const j = Math.floor(
-                    Math.random() * (i + 1)
-                );
-
-                [filteredData[i], filteredData[j]] =
-                    [filteredData[j], filteredData[i]];
-            }
+        // Apply search condition when search input exists
+        if (trimmedSearchItem) {
+            query.description = {
+                $regex: escapeRegex(trimmedSearchItem),
+                $options: "i"
+            };
         }
 
+        // 9. Fetch matching images with requested filter
+        let searchedAndFilteredImages;
+
+        if (filter === "random") {
+            searchedAndFilteredImages = await Image.aggregate([
+                {
+                    $match: query
+                },
+                {
+                    $sample: {
+                        size: 100000
+                    }
+                },
+                {
+                    $project: {
+                        _id: 1,
+                        imageUrl: 1,
+                        description: 1,
+                        createdAt: 1
+                    }
+                }
+            ]);
+        } else {
+            const sortOption =
+                filter === "oldest"
+                    ? { createdAt: 1 }
+                    : { createdAt: -1 };
+
+            searchedAndFilteredImages = await Image.find(query)
+                .select("_id imageUrl description createdAt")
+                .sort(sortOption)
+                .lean();
+        }
 
         // 10. Decrypt image URLs
-        const decryptedImages = filteredData.map((item) => {
-
+        const decryptedImages = searchedAndFilteredImages.map((item) => {
             const decryptedUrl = CryptoJS.AES.decrypt(
                 item.imageUrl,
                 encryptionKey
@@ -125,7 +143,6 @@ export async function GET(request) {
             };
         });
 
-
         // 11. Return consistent response
         return NextResponse.json(
             {
@@ -140,15 +157,14 @@ export async function GET(request) {
         );
 
     } catch (error) {
-
         console.error(
-            "Error in filtering images:",
+            "Failed to fetch searched and filtered images:",
             error?.name,
             error?.code
         );
 
         return NextResponse.json(
-            { message: "Unable to filter images" },
+            { message: "Unable to fetch images" },
             { status: 500 }
         );
     }

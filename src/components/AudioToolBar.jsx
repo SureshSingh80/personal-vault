@@ -18,8 +18,7 @@ import UploadBtn from "./Upload";
 
 import { toast } from "sonner";
 
-import { searchAudio } from "@/utils/searchAudio";
-import { fetchFilteredAudio } from "@/utils/fetchFilteredAudio";
+import { fetchSearchedAndFilteredAudio } from "@/utils/fetchSearchedAndFilteredAudio";
 
 export const AudioToolBar = ({
   setUrl,
@@ -51,59 +50,104 @@ export const AudioToolBar = ({
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  // Search audio
-  useEffect(() => {
-    const handleSearch = async () => {
-      setLoading("fetchingAudio");
+  // // Search audio
+  // useEffect(() => {
+  //   const handleSearch = async () => {
+  //     setLoading("fetchingAudio");
 
-      try {
-        const res = await searchAudio(debouncedSearchTerm);
+  //     try {
+  //       const res = await searchAudio(debouncedSearchTerm);
 
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setAudio(res.data.data);
-          } else {
-            setAudio([]);
-          }
-        } else {
-          toast.error(res.error || "Unable to search audio.");
-        }
-      } catch (error) {
-        toast.error("Unable to search audio files.");
-      } finally {
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setAudio(res.data.data);
+  //         } else {
+  //           setAudio([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error || "Unable to search audio.");
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to search audio files.");
+  //     } finally {
+  //       setLoading("fetchedAudio");
+  //     }
+  //   };
+
+  //   userCredentials?._id && handleSearch();
+  // }, [debouncedSearchTerm]);
+
+  // // Filter audio
+  // useEffect(() => {
+  //   const handleFilter = async () => {
+  //     setLoading("fetchingAudio");
+
+  //     try {
+  //       const res = await fetchFilteredAudio(filter);
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setAudio(res.data.data);
+  //         } else {
+  //           setAudio([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error || "Unable to filter audio.");
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to filter audio files.");
+  //     } finally {
+  //       setLoading("fetchedAudio");
+  //     }
+  //   };
+
+  //   userCredentials?._id && handleFilter();
+  // }, [filter]);
+
+  // Combined search and filter audio
+useEffect(() => {
+  if (!userCredentials?._id) return;
+
+  let cancelled = false;
+
+  const handleSearchAndFilter = async () => {
+    setLoading("fetchingAudio");
+
+    try {
+      const res = await fetchSearchedAndFilteredAudio(
+        debouncedSearchTerm,
+        filter
+      );
+
+      if (!res.success) {
+        throw new Error(res.error || "Unable to fetch audio files.");
+      }
+
+      if (!cancelled) {
+        setAudio(res.data?.data || []);
+      }
+
+    } catch (error) {
+      if (!cancelled) {
+        toast.error(
+          error.message || "Unable to fetch audio files."
+        );
+      }
+
+    } finally {
+      if (!cancelled) {
         setLoading("fetchedAudio");
       }
-    };
+    }
+  };
 
-    userCredentials?._id && handleSearch();
-  }, [debouncedSearchTerm]);
+  handleSearchAndFilter();
 
-  // Filter audio
-  useEffect(() => {
-    const handleFilter = async () => {
-      setLoading("fetchingAudio");
+  return () => {
+    cancelled = true;
+  };
 
-      try {
-        const res = await fetchFilteredAudio(filter);
-
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setAudio(res.data.data);
-          } else {
-            setAudio([]);
-          }
-        } else {
-          toast.error(res.error || "Unable to filter audio.");
-        }
-      } catch (error) {
-        toast.error("Unable to filter audio files.");
-      } finally {
-        setLoading("fetchedAudio");
-      }
-    };
-
-    userCredentials?._id && handleFilter();
-  }, [filter]);
+}, [debouncedSearchTerm, filter, userCredentials?._id]);
 
   return (
     <MotionConfig reducedMotion="user">

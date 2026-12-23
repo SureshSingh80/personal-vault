@@ -17,8 +17,7 @@ import UploadBtn from "./Upload";
 
 import { toast } from "sonner";
 
-import { searchPdf } from "@/utils/searchPdf";
-import { fetchFilteredPdf } from "@/utils/fetchFilterPdf";
+import { fetchSearchedAndFilteredPdf } from "@/utils/fetchSearchedAndFilteredPdf";
 
 
 export const PdfToolBar = ({
@@ -58,66 +57,111 @@ export const PdfToolBar = ({
   }, [searchTerm]);
 
 
-  // Existing search functionality
-  useEffect(() => {
-    const handleSearch = async () => {
-      setLoading("fetchingPdf");
+  // // Existing search functionality
+  // useEffect(() => {
+  //   const handleSearch = async () => {
+  //     setLoading("fetchingPdf");
 
-      try {
-        const res = await searchPdf(
-          debouncedSearchTerm
+  //     try {
+  //       const res = await searchPdf(
+  //         debouncedSearchTerm
+  //       );
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setPdf(res.data.data);
+  //         } else {
+  //           setPdf([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error);
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to search PDF documents.");
+  //     } finally {
+  //       setLoading("fetchedPdf");
+  //     }
+  //   };
+
+  //   userCredentials._id && handleSearch();
+
+  // }, [debouncedSearchTerm]);
+
+
+  // // Existing filter functionality
+  // useEffect(() => {
+  //   const handleFilter = async () => {
+  //     setLoading("fetchingPdf");
+
+  //     try {
+  //       const res = await fetchFilteredPdf(
+  //         filter
+  //       );
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setPdf(res.data.data);
+  //         } else {
+  //           setPdf([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error + " from filter");
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to filter PDF documents.");
+  //     } finally {
+  //       setLoading("fetchedPdf");
+  //     }
+  //   };
+
+  //   userCredentials._id && handleFilter();
+
+  // }, [filter]);
+
+  // Combined search and filter functionality
+useEffect(() => {
+  if (!userCredentials?._id) return;
+
+  let cancelled = false;
+
+  const handleSearchAndFilter = async () => {
+    setLoading("fetchingPdf");
+
+    try {
+      const res = await fetchSearchedAndFilteredPdf(
+        debouncedSearchTerm,
+        filter
+      );
+
+      if (!res.success) {
+        throw new Error(res.error || "Unable to fetch PDF documents.");
+      }
+
+      if (!cancelled) {
+        setPdf(res.data?.data || []);
+      }
+
+    } catch (error) {
+      if (!cancelled) {
+        toast.error(
+          error.message || "Unable to fetch PDF documents."
         );
+      }
 
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setPdf(res.data.data);
-          } else {
-            setPdf([]);
-          }
-        } else {
-          toast.error(res.error);
-        }
-      } catch (error) {
-        toast.error("Unable to search PDF documents.");
-      } finally {
+    } finally {
+      if (!cancelled) {
         setLoading("fetchedPdf");
       }
-    };
+    }
+  };
 
-    userCredentials._id && handleSearch();
+  handleSearchAndFilter();
 
-  }, [debouncedSearchTerm]);
+  return () => {
+    cancelled = true;
+  };
 
-
-  // Existing filter functionality
-  useEffect(() => {
-    const handleFilter = async () => {
-      setLoading("fetchingPdf");
-
-      try {
-        const res = await fetchFilteredPdf(
-          filter
-        );
-
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setPdf(res.data.data);
-          } else {
-            setPdf([]);
-          }
-        } else {
-          toast.error(res.error + " from filter");
-        }
-      } catch (error) {
-        toast.error("Unable to filter PDF documents.");
-      } finally {
-        setLoading("fetchedPdf");
-      }
-    };
-
-    userCredentials._id && handleFilter();
-
-  }, [filter]);
+}, [debouncedSearchTerm, filter, userCredentials?._id]);
 
 
   return (

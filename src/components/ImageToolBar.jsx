@@ -15,10 +15,8 @@ import { motion, MotionConfig } from "framer-motion";
 
 import UploadBtn from "./Upload";
 
-import { searchImage } from "@/utils/searchImage";
-import { fetchFilteredImage } from "@/utils/fetchFilteredImage";
-
 import { toast } from "sonner";
+import { fetchSearchedAndFilteredImage } from "@/utils/fetchSearchedAndFilteredImage";
 
 export const ImageToolBar = ({
   setUrl,
@@ -54,64 +52,109 @@ export const ImageToolBar = ({
   }, [searchTerm]);
 
 
-  // Existing search functionality
-  useEffect(() => {
-    const handleSearch = async () => {
-      setLoading("fetchingImages");
+  // // Existing search functionality
+  // useEffect(() => {
+  //   const handleSearch = async () => {
+  //     setLoading("fetchingImages");
 
-      try {
-        const res = await searchImage(
-          debouncedSearchTerm
+  //     try {
+  //       const res = await searchImage(
+  //         debouncedSearchTerm
+  //       );
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setImages(res.data.data);
+  //         } else {
+  //           setImages([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error);
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to search images.");
+  //     } finally {
+  //       setLoading("fetchedImages");
+  //     }
+  //   };
+
+  //   userCredentials._id && handleSearch();
+  // }, [debouncedSearchTerm]);
+
+
+  // // Existing filter functionality
+  // useEffect(() => {
+  //   const handleFilter = async () => {
+  //     setLoading("fetchingImages");
+
+  //     try {
+  //       const res = await fetchFilteredImage(
+  //         filter
+  //       );
+
+  //       if (res.success) {
+  //         if (res.data?.data?.length > 0) {
+  //           setImages(res.data.data);
+  //         } else {
+  //           setImages([]);
+  //         }
+  //       } else {
+  //         toast.error(res.error + " from filter");
+  //       }
+  //     } catch (error) {
+  //       toast.error("Unable to filter images.");
+  //     } finally {
+  //       setLoading("fetchedImages");
+  //     }
+  //   };
+
+  //   userCredentials._id && handleFilter();
+  // }, [filter]);
+
+
+  // search and filter functionality combined
+   useEffect(() => {
+      if (!userCredentials?._id) return;
+
+  let cancelled = false;
+
+  const fetchData = async () => {
+    setLoading("fetchingImages");
+
+    try {
+      const res = await fetchSearchedAndFilteredImage(
+        debouncedSearchTerm,
+        filter || "latest"
+      );
+
+      if (!res.success) {
+        throw new Error(res.error || "Unable to fetch images.");
+      }
+
+      if (!cancelled) {
+        setImages(res.data?.data || []);
+      }
+    } catch (error) {
+      if (!cancelled) {
+        toast.error(
+          error.message || "Unable to fetch images."
         );
-
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setImages(res.data.data);
-          } else {
-            setImages([]);
-          }
-        } else {
-          toast.error(res.error);
-        }
-      } catch (error) {
-        toast.error("Unable to search images.");
-      } finally {
+      }
+    } finally {
+      if (!cancelled) {
         setLoading("fetchedImages");
       }
-    };
+    }
+  };
 
-    userCredentials._id && handleSearch();
-  }, [debouncedSearchTerm]);
+  fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, [debouncedSearchTerm, filter, userCredentials?._id]);
 
 
-  // Existing filter functionality
-  useEffect(() => {
-    const handleFilter = async () => {
-      setLoading("fetchingImages");
-
-      try {
-        const res = await fetchFilteredImage(
-          filter
-        );
-
-        if (res.success) {
-          if (res.data?.data?.length > 0) {
-            setImages(res.data.data);
-          } else {
-            setImages([]);
-          }
-        } else {
-          toast.error(res.error + " from filter");
-        }
-      } catch (error) {
-        toast.error("Unable to filter images.");
-      } finally {
-        setLoading("fetchedImages");
-      }
-    };
-
-    userCredentials._id && handleFilter();
-  }, [filter]);
 
 
   return (
